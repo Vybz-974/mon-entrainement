@@ -1,0 +1,10 @@
+dist-preview/
+dist-release/
+dist-standalone/
+node_modules/
+*.log
+work/visual-originals/
+work/v31-originals/
+
+dist-test/
+work-*.txt

@@ -1,0 +1,35 @@
+{
+  "files": {
+    "src/premium.css": "1d3acf67b784d395adfb1d40b7fb7cdcb52959cd3813d1343697b5543363f251",
+    "src/refinement.css": "5d15d414d15f2011aa7d5e5f7310bb6de56a71106a9a97246f5672a1d7f92328",
+    "manifest.webmanifest": "13bca28c5c8cfce586a3a9f89ba6b5243438b915a9a9e77e21df04cd69717d3f",
+    "icon-192.png": "6ead2962a9a552e9acf84d36dc6e3af914be1932a94d30cf8031e150bb4e96bd",
+    "icon-512.png": "48e244b65ac6ea5879fd1e25e44720510045e0c07670e16a9806f44549f40a22"
+  },
+  "themes": {
+    "lime": {
+      "name": "Lime",
+      "color": "#caff18"
+    },
+    "electric": {
+      "name": "Electric",
+      "color": "#20baff"
+    },
+    "inferno": {
+      "name": "Inferno",
+      "color": "#ff4b4b"
+    },
+    "amber": {
+      "name": "Amber",
+      "color": "#ffb329"
+    },
+    "titanium": {
+      "name": "Titanium",
+      "color": "#d4d9e2"
+    },
+    "violet": {
+      "name": "Violet",
+      "color": "#ad76ff"
+    }
+  }
+}

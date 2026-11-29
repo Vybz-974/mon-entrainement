@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile,stat} from 'node:fs/promises';
+import {EXERCISE_MEDIA} from '../src/media.mjs';
+import {CATALOG,byId,initialInventory} from '../src/catalog.mjs';
+import * as E from '../src/engine.mjs';
+import {library} from '../src/premium-ui.mjs';
+import {emptyDB} from '../src/legacy.mjs';
+const source=await readFile(new URL('../dist-release/sw.js',import.meta.url),'utf8');
+const scope='https://example.test/mon-entrainement/';
+function worker({offline=false,failedInstall=false}={}){
+ const maps=new Map(),events={},deleted=[],network=[];let skipped=false,claimed=false;
+ const normalize=r=>typeof r==='string'?r:r.url;
+ const caches={keys:async()=>[...maps.keys()],delete:async name=>{deleted.push(name);return maps.delete(name);},open:async name=>{if(!maps.has(name))maps.set(name,new Map());const map=maps.get(name);return {keys:async()=>[...map.keys()].map(url=>({url})),addAll:async paths=>{if(failedInstall)throw Error('download interrupted');for(const p of paths)map.set(new URL(p,scope).href,new Response('cached '+p));},match:async r=>map.get(normalize(r))?.clone(),put:async(r,v)=>map.set(normalize(r),v)};}};
+ const context=vm.createContext({URL,Response,caches,self:{location:{href:scope+'sw.js',origin:new URL(scope).origin},addEventListener:(name,fn)=>events[name]=fn,skipWaiting:async()=>{skipped=true;},clients:{claim:async()=>{claimed=true;}}},fetch:async r=>{network.push(r.url);if(offline)throw Error('offline');return new Response('network');}});
+ vm.runInContext(source,context);
+ const lifecycle=async name=>{let pending;events[name]({waitUntil:p=>pending=p});await pending;};
+ const request=async(url,mode='cors',method='GET')=>{let response;events.fetch({request:{url,method,mode},respondWith:p=>response=p,waitUntil(){}});return response?await response:null;};
+ return {maps,deleted,network,lifecycle,request,get skipped(){return skipped;},get claimed(){return claimed;}};
+}
+test('PWA installation is complete before activation and an interrupted install cannot replace it',async()=>{const ok=worker();await ok.lifecycle('install');assert.ok(ok.skipped);const failed=worker({failedInstall:true});await assert.rejects(failed.lifecycle('install'));assert.equal(failed.skipped,false);});
+test('cached shell and every full illustration/thumbnail load offline under the GitHub Pages subpath',async()=>{const w=worker({offline:true});await w.lifecycle('install');for(const url of [scope,scope+'index.html?utm_source=test',...Object.values(EXERCISE_MEDIA).flatMap(v=>[scope+v.file,scope+v.thumbnail])])assert.equal((await w.request(url,url.includes('.webp')?'cors':'navigate')).status,200,url);assert.equal(w.network.length,0);});
+test('weak mobile network cannot delay cached navigation or illustrations',async()=>{const w=worker();await w.lifecycle('install');await w.request(scope,'navigate');await w.request(scope+EXERCISE_MEDIA['bw-pushup'].file);assert.equal(w.network.length,0);});
+test('cache cleanup retains V3.0, other apps and all user data stores',async()=>{const w=worker();await w.lifecycle('install');w.maps.set('musculation-v32-old-owned',new Map([[scope+'index.html',new Response('old')]]));w.maps.set('musculation-v32-other-app',new Map([['https://example.test/other/index.html',new Response('other')]]));w.maps.set('musculation-v30-original',new Map([[scope+'index.html',new Response('v30')]]));await w.lifecycle('activate');assert.deepEqual(w.deleted,['musculation-v32-old-owned']);assert.ok(w.claimed);assert.equal(await w.maps.get('musculation-v30-original').get(scope+'index.html').text(),'v30');});
+test('service worker ignores external origins, other paths and writes',async()=>{const w=worker();await w.lifecycle('install');assert.equal(await w.request('https://elsewhere.test/a'),null);assert.equal(await w.request('https://example.test/other/a'),null);assert.equal(await w.request(scope+'save','cors','POST'),null);});
+test('release cache cleanup cannot purge an isolated test application nested beneath its scope',async()=>{const w=worker();await w.lifecycle('install');w.maps.set('musculation-v32-test-child',new Map([[scope+'v32-test/index.html',new Response('test')],[scope+'v32-test/assets/a.webp',new Response('asset')]]));await w.lifecycle('activate');assert.ok(w.maps.has('musculation-v32-test-child'));assert.deepEqual(w.deleted,[]);});
+test('mobile thumbnails are substantially lighter and every approved movement retains its full image',async()=>{let full=0,thumb=0;for(const v of Object.values(EXERCISE_MEDIA)){const [f,t]=await Promise.all([stat(new URL('../'+v.file,import.meta.url)),stat(new URL('../'+v.thumbnail,import.meta.url))]);full+=f.size;thumb+=t.size;assert.ok(t.size<f.size*.35,v.id);}assert.ok(thumb<full*.15);assert.equal(CATALOG.length,63);});
+test('rowing with its illustrated bench is never offered without the support, including old snapshots',()=>{const inv=initialInventory();inv.equipment.dumbbells=true;inv.equipment.bench=false;const old={...byId('db-row'),requires:['dumbbells']},snapshot=JSON.stringify(old);assert.equal(E.available(old,inv),false);inv.equipment.bench=true;assert.equal(E.available(old,inv),true);assert.equal(JSON.stringify(old),snapshot);});
+test('the installed identity and relative URLs remain valid at the original Pages location',async()=>{const manifest=JSON.parse(await readFile(new URL('../dist-release/manifest.webmanifest',import.meta.url),'utf8'));assert.equal(new URL(manifest.start_url,scope).href,scope+'index.html');assert.equal(new URL(manifest.scope,scope).href,scope);assert.equal(manifest.display,'standalone');for(const icon of manifest.icons)assert.ok((await stat(new URL('../dist-release/'+icon.src,import.meta.url))).size>0);});
+test('selecting a mapped muscle with no exercise keeps an honest empty filter rather than showing All',()=>{const html=library({db:emptyDB(),libraryType:'all',libraryMuscle:'Mollets',librarySearch:''});assert.match(html,/<option selected>Mollets<\/option>/);assert.match(html,/Aucun exercice/);assert.doesNotMatch(html,/data-open-exercise=/);});

@@ -1,0 +1,2974 @@
+{
+  "drafts": {},
+  "history": [],
+  "weights": [
+    {
+      "date": "2027-03-30T12:00:00.000Z",
+      "kg": 70.2
+    }
+  ],
+  "unknown": {
+    "retained": [
+      "V1",
+      "V2",
+      "V3.1"
+    ]
+  },
+  "v3": {
+    "version": 3,
+    "mode": "body",
+    "slot": 0,
+    "inventory": {
+      "equipment": {
+        "gym": true,
+        "bar": true,
+        "handles": true,
+        "ankles": true,
+        "door": true,
+        "mat": false,
+        "stairs": true,
+        "support": true,
+        "pullup": false,
+        "dips": false,
+        "dumbbells": false,
+        "bench": false,
+        "kettlebell": false,
+        "vest": false,
+        "rings": false,
+        "sliding": false,
+        "outdoor": false
+      },
+      "bands": [
+        {
+          "id": "white-5",
+          "name": "Blanc",
+          "kg": 5,
+          "color": "#f5f3e8",
+          "enabled": true
+        },
+        {
+          "id": "green-10",
+          "name": "Vert",
+          "kg": 10,
+          "color": "#42ae66",
+          "enabled": true
+        },
+        {
+          "id": "darkblue-15",
+          "name": "Bleu foncé",
+          "kg": 15,
+          "color": "#274eae",
+          "enabled": true
+        },
+        {
+          "id": "black-20-a",
+          "name": "Noir A",
+          "kg": 20,
+          "color": "#202523",
+          "enabled": true
+        },
+        {
+          "id": "black-20-b",
+          "name": "Noir B",
+          "kg": 20,
+          "color": "#202523",
+          "enabled": true
+        },
+        {
+          "id": "lightblue-25-a",
+          "name": "Bleu clair A",
+          "kg": 25,
+          "color": "#6fc9eb",
+          "enabled": true
+        },
+        {
+          "id": "lightblue-25-b",
+          "name": "Bleu clair B",
+          "kg": 25,
+          "color": "#6fc9eb",
+          "enabled": true
+        }
+      ],
+      "anchorModel": "standard",
+      "anchorLimit": 70,
+      "revision": 0
+    },
+    "programs": {
+      "gym": [
+        {
+          "name": "A · Force développé couché",
+          "ex": [
+            {
+              "definition": {
+                "id": "gym-bench",
+                "name": "Développé couché barre",
+                "type": "gym",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps",
+                  "Épaules"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Banc et rack",
+                "pose": "bench",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 4,
+              "min": 5,
+              "max": 5,
+              "load": 82.5,
+              "rest": 180,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-press",
+                "name": "Presse à cuisses",
+                "type": "gym",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Machine",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 10,
+              "load": "",
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-pullup",
+                "name": "Tractions pronation",
+                "type": "gym",
+                "pattern": "vertical",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Barre de la salle",
+                "pose": "vertical",
+                "level": 1,
+                "family": "vertical",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Amène les coudes vers les côtes en gardant le thorax stable.",
+                  "Remonte les bras avec contrôle, sans transformer le mouvement en extension lombaire."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 9,
+              "max": 9,
+              "load": 0,
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-incline",
+                "name": "Développé incliné haltères",
+                "type": "gym",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps",
+                  "Épaules"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Banc incliné",
+                "pose": "bench",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 9,
+              "max": 9,
+              "load": "",
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-triceps",
+                "name": "Extension triceps poulie",
+                "type": "gym",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Poulie haute",
+                "pose": "triceps",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 4,
+              "min": 11,
+              "max": 11,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-lateral",
+                "name": "Élévations latérales poulie",
+                "type": "gym",
+                "pattern": "raise",
+                "muscles": [
+                  "Épaules"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Poulie basse",
+                "pose": "raise",
+                "level": 1,
+                "family": "raise",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Lève les bras dans une amplitude confortable, sans hausser les épaules.",
+                  "Redescends lentement et garde une légère flexion des coudes."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 2,
+              "min": 15,
+              "max": 15,
+              "load": 4.5,
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "B · Soulevé de terre et dos",
+          "ex": [
+            {
+              "definition": {
+                "id": "gym-deadlift",
+                "name": "Soulevé de terre",
+                "type": "gym",
+                "pattern": "hinge",
+                "muscles": [
+                  "Ischio-jambiers",
+                  "Fessiers"
+                ],
+                "secondary": [
+                  "Dos"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Au sol",
+                "pose": "hinge",
+                "level": 1,
+                "family": "hinge",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Recule les hanches, genoux légèrement fléchis et colonne stable.",
+                  "Reviens en contractant les fessiers, sans hyperextension du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 5,
+              "max": 5,
+              "load": 95,
+              "rest": 180,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-triceps",
+                "name": "Extension triceps poulie",
+                "type": "gym",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Poulie haute",
+                "pose": "triceps",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 12,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-pullup",
+                "name": "Tractions pronation",
+                "type": "gym",
+                "pattern": "vertical",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Barre de la salle",
+                "pose": "vertical",
+                "level": 1,
+                "family": "vertical",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Amène les coudes vers les côtes en gardant le thorax stable.",
+                  "Remonte les bras avec contrôle, sans transformer le mouvement en extension lombaire."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 8,
+              "max": 8,
+              "load": 0,
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-curlleg",
+                "name": "Leg curl",
+                "type": "gym",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Machine",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le bassin ; rapproche les talons des fessiers sans creuser le dos.",
+                  "Reviens lentement sans relâcher brusquement la résistance."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 11,
+              "max": 11,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-row",
+                "name": "Rowing avec appui poitrine",
+                "type": "gym",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Banc avec appui",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le buste puis amène les coudes vers l’arrière, sans tirer avec le cou.",
+                  "Relâche les bras avec contrôle et sans arrondir le bas du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 2,
+              "min": 10,
+              "max": 10,
+              "load": "",
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-curl",
+                "name": "Curl barre EZ",
+                "type": "gym",
+                "pattern": "curl",
+                "muscles": [
+                  "Biceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Aucun",
+                "pose": "curl",
+                "level": 1,
+                "family": "curl",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les coudes près du buste et évite le balancement du tronc.",
+                  "Fléchis puis tends les coudes sans casser les poignets."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 11,
+              "max": 11,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "C · Hypertrophie générale",
+          "ex": [
+            {
+              "definition": {
+                "id": "gym-squat",
+                "name": "Hack squat ou squat",
+                "type": "gym",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Rack ou machine",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 9,
+              "max": 9,
+              "load": "",
+              "rest": 150,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-bench",
+                "name": "Développé couché barre",
+                "type": "gym",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps",
+                  "Épaules"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Banc et rack",
+                "pose": "bench",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 8,
+              "max": 8,
+              "load": 72.5,
+              "rest": 150,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-row",
+                "name": "Rowing avec appui poitrine",
+                "type": "gym",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Banc avec appui",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le buste puis amène les coudes vers l’arrière, sans tirer avec le cou.",
+                  "Relâche les bras avec contrôle et sans arrondir le bas du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 11,
+              "max": 11,
+              "load": "",
+              "rest": 120,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-curlleg",
+                "name": "Leg curl",
+                "type": "gym",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Machine",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le bassin ; rapproche les talons des fessiers sans creuser le dos.",
+                  "Reviens lentement sans relâcher brusquement la résistance."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 12,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-hammer",
+                "name": "Curl marteau",
+                "type": "gym",
+                "pattern": "curl",
+                "muscles": [
+                  "Biceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Aucun",
+                "pose": "curl",
+                "level": 1,
+                "family": "curl",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les coudes près du buste et évite le balancement du tronc.",
+                  "Fléchis puis tends les coudes sans casser les poignets."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 2,
+              "min": 12,
+              "max": 12,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-overtriceps",
+                "name": "Extension triceps au-dessus de la tête",
+                "type": "gym",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Poulie",
+                "pose": "overhead",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place la poulie en position basse derrière toi, corde tenue au-dessus de la tête.",
+                  "Garde le tronc stable et les bras près de la tête ; fléchis puis tends les coudes sans forcer les épaules.",
+                  "Reviens lentement sans cambrer le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 12,
+              "load": "",
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "gym-lateral",
+                "name": "Élévations latérales poulie",
+                "type": "gym",
+                "pattern": "raise",
+                "muscles": [
+                  "Épaules"
+                ],
+                "secondary": [],
+                "requires": [
+                  "gym"
+                ],
+                "anchor": "Poulie basse",
+                "pose": "raise",
+                "level": 1,
+                "family": "raise",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Lève les bras dans une amplitude confortable, sans hausser les épaules.",
+                  "Redescends lentement et garde une légère flexion des coudes."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 2,
+              "min": 15,
+              "max": 15,
+              "load": 4.5,
+              "rest": 90,
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        }
+      ],
+      "smart": [
+        {
+          "name": "A · Pectoraux et quadriceps",
+          "ex": [
+            {
+              "definition": {
+                "id": "sw-press",
+                "name": "Développé debout élastiques",
+                "type": "smart",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Milieu de porte",
+                "pose": "push",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Ancrage au niveau du thorax, porte fermée, tirage du côté qui maintient la porte fermée.",
+                  "Avance en garde décalée, mains devant les épaules.",
+                  "Pousse sans creuser le dos, puis reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 4,
+              "min": 8,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-squat",
+                "name": "Squat avec barre élastiques",
+                "type": "smart",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Fixations et vissage de la barre contrôlés ; tubes protégés des arêtes.",
+                  "Pieds stables, genoux dans l’axe, barre placée selon la notice.",
+                  "Descends sans perdre l’appui puis remonte avec contrôle."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-row",
+                "name": "Rowing barre élastiques",
+                "type": "smart",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les tubes sous les pieds selon la notice et fixe la barre.",
+                  "Incline le buste par les hanches, dos stable.",
+                  "Tire vers le bas du ventre puis tends les bras sans arrondir le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 12,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-legcurl",
+                "name": "Leg curl avec sangle",
+                "type": "smart",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "ankles",
+                  "door"
+                ],
+                "anchor": "Bas de porte",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Ancrage bas vérifié, sangle fixée à une cheville, bassin stable sur le tapis.",
+                  "Fléchis le genou sans décoller la hanche, puis reviens lentement.",
+                  "Effectue le même travail de chaque côté ; les valeurs saisies correspondent à un côté."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-triceps",
+                "name": "Extensions triceps élastiques",
+                "type": "smart",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "triceps",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : haut de porte.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 75,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "B · Dos et chaîne postérieure",
+          "ex": [
+            {
+              "definition": {
+                "id": "sw-rdl",
+                "name": "Soulevé de terre roumain élastiques",
+                "type": "smart",
+                "pattern": "hinge",
+                "muscles": [
+                  "Ischio-jambiers",
+                  "Fessiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "hinge",
+                "level": 1,
+                "family": "hinge",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Pieds stables sur les tubes selon la notice, genoux légèrement fléchis.",
+                  "Recule les hanches en gardant la colonne stable.",
+                  "Redresse-toi en contractant les fessiers, sans tirer avec le bas du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-vertical",
+                "name": "Tirage vertical élastiques",
+                "type": "smart",
+                "pattern": "vertical",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "vertical",
+                "level": 1,
+                "family": "vertical",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Vérifie une porte solide fermée, ancrage haut du côté opposé au tirage.",
+                  "À genoux, démarre les bras élevés sans hausser les épaules.",
+                  "Amène les coudes vers les côtes puis remonte lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-lunge",
+                "name": "Fentes élastiques",
+                "type": "smart",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "handles"
+                ],
+                "anchor": "Sous le pied avant",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : sous le pied avant.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-triceps",
+                "name": "Extensions triceps élastiques",
+                "type": "smart",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "triceps",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : haut de porte.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 75,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-curl",
+                "name": "Curl barre élastiques",
+                "type": "smart",
+                "pattern": "curl",
+                "muscles": [
+                  "Biceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "curl",
+                "level": 1,
+                "family": "curl",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : sous les pieds.",
+                  "Garde les coudes près du buste et évite le balancement du tronc.",
+                  "Fléchis puis tends les coudes sans casser les poignets."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 2,
+              "min": 10,
+              "max": 15,
+              "rest": 75,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "C · Hypertrophie générale",
+          "ex": [
+            {
+              "definition": {
+                "id": "sw-pushup",
+                "name": "Pompes résistées",
+                "type": "smart",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [
+                  "handles"
+                ],
+                "anchor": "Dos et mains, selon notice",
+                "pose": "plank",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : dos et mains, selon notice.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. N’utilise cette variante que si le maintien de la bande est autorisé par la notice, sans glissement vers la nuque."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-squat",
+                "name": "Squat avec barre élastiques",
+                "type": "smart",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Fixations et vissage de la barre contrôlés ; tubes protégés des arêtes.",
+                  "Pieds stables, genoux dans l’axe, barre placée selon la notice.",
+                  "Descends sans perdre l’appui puis remonte avec contrôle."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-row",
+                "name": "Rowing barre élastiques",
+                "type": "smart",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les tubes sous les pieds selon la notice et fixe la barre.",
+                  "Incline le buste par les hanches, dos stable.",
+                  "Tire vers le bas du ventre puis tends les bras sans arrondir le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-legcurl",
+                "name": "Leg curl avec sangle",
+                "type": "smart",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "ankles",
+                  "door"
+                ],
+                "anchor": "Bas de porte",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Ancrage bas vérifié, sangle fixée à une cheville, bassin stable sur le tapis.",
+                  "Fléchis le genou sans décoller la hanche, puis reviens lentement.",
+                  "Effectue le même travail de chaque côté ; les valeurs saisies correspondent à un côté."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-lateral",
+                "name": "Élévations latérales élastiques",
+                "type": "smart",
+                "pattern": "raise",
+                "muscles": [
+                  "Épaules"
+                ],
+                "secondary": [],
+                "requires": [
+                  "handles"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "raise",
+                "level": 1,
+                "family": "raise",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : sous les pieds.",
+                  "Lève les bras dans une amplitude confortable, sans hausser les épaules.",
+                  "Redescends lentement et garde une légère flexion des coudes."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 2,
+              "min": 15,
+              "max": 20,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-overtriceps",
+                "name": "Extensions triceps au-dessus de la tête élastiques",
+                "type": "smart",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "overhead",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : haut de porte.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 75,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        }
+      ],
+      "body": [
+        {
+          "name": "A · Pectoraux, cuisses et triceps",
+          "ex": [
+            {
+              "definition": {
+                "id": "bw-pushup",
+                "name": "Pompes classiques",
+                "type": "body",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "pushup",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Mains légèrement plus larges que les épaules, corps gainé.",
+                  "Descends poitrine vers le sol avec une amplitude confortable.",
+                  "Repousse en gardant le bassin dans l’alignement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 4,
+              "min": 12,
+              "max": 20,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-bulgarian",
+                "name": "Squats bulgares",
+                "type": "body",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "support"
+                ],
+                "anchor": "Pied arrière sur appui stable",
+                "pose": "lunge",
+                "level": 1,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-close",
+                "name": "Pompes serrées",
+                "type": "body",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [
+                  "Pectoraux"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les mains moins écartées que pour tes pompes habituelles.",
+                  "Garde les coudes près du corps et une amplitude indolore.",
+                  "Repousse sans perdre le gainage ; utilise une inclinaison si nécessaire."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-superman",
+                "name": "Superman avec tirage des bras",
+                "type": "body",
+                "pattern": "extension",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "prone",
+                "level": 1,
+                "family": "extension",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Contrôle le mouvement sans élan.",
+                  "Reviens lentement en conservant une amplitude confortable."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Travail de contrôle et d’endurance du dos : ne remplace pas les tractions ni un tirage avec résistance. Pas d’hyperextension lombaire."
+              },
+              "sets": 3,
+              "min": 15,
+              "max": 15,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-plank",
+                "name": "Gainage",
+                "type": "body",
+                "pattern": "core",
+                "muscles": [
+                  "Abdominaux"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "hold",
+                "unilateral": false,
+                "unit": "seconds",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Place le bassin et les côtes dans un alignement que tu contrôles.",
+                  "Respire pendant le maintien ; raccourcis la durée si la position se dégrade."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 30,
+              "max": 45,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "B · Chaîne postérieure et contrôle",
+          "ex": [
+            {
+              "definition": {
+                "id": "bw-decline",
+                "name": "Pompes déclinées",
+                "type": "body",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Épaules",
+                  "Triceps"
+                ],
+                "requires": [
+                  "stairs"
+                ],
+                "anchor": "Pieds sur marche stable",
+                "pose": "plank",
+                "level": 2,
+                "family": "pushup",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-lunge",
+                "name": "Fentes arrière",
+                "type": "body",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "lunge",
+                "level": 1,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-pike",
+                "name": "Pike push-ups",
+                "type": "body",
+                "pattern": "overhead",
+                "muscles": [
+                  "Épaules"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "pike",
+                "level": 2,
+                "family": "overhead",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Garde le bassin et les côtes alignés, mains au niveau des épaules.",
+                  "Pousse au-dessus de la tête uniquement dans une amplitude indolore, puis reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Option modérée : ne pas ajouter systématiquement du volume d’épaules aux séances de poussée."
+              },
+              "sets": 2,
+              "min": 8,
+              "max": 12,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-bridge",
+                "name": "Pont fessier unilatéral",
+                "type": "body",
+                "pattern": "hinge",
+                "muscles": [
+                  "Fessiers"
+                ],
+                "secondary": [
+                  "Ischio-jambiers"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "bridge",
+                "level": 1,
+                "family": "hinge",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Recule les hanches, genoux légèrement fléchis et colonne stable.",
+                  "Reviens en contractant les fessiers, sans hyperextension du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-side",
+                "name": "Gainage latéral",
+                "type": "body",
+                "pattern": "core",
+                "muscles": [
+                  "Abdominaux"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "side",
+                "level": 1,
+                "family": "hold",
+                "unilateral": true,
+                "unit": "seconds",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Place le bassin et les côtes dans un alignement que tu contrôles.",
+                  "Respire pendant le maintien ; raccourcis la durée si la position se dégrade."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 20,
+              "max": 30,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "C · Hypertrophie générale",
+          "ex": [
+            {
+              "definition": {
+                "id": "bw-archer",
+                "name": "Pompes archer",
+                "type": "body",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 3,
+                "family": "pushup",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Garde les poignets dans l’axe des avant-bras et le tronc stable.",
+                  "Pousse ou rapproche les mains sans hausser les épaules ; reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Variante avancée : réduis l’amplitude ou reprends les pompes classiques si le contrôle manque."
+              },
+              "sets": 3,
+              "min": 6,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-single",
+                "name": "Squats unilatéraux assistés",
+                "type": "body",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "support"
+                ],
+                "anchor": "Assistance avec appui stable",
+                "pose": "squat",
+                "level": 2,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 8,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-close",
+                "name": "Pompes serrées",
+                "type": "body",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [
+                  "Pectoraux"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les mains moins écartées que pour tes pompes habituelles.",
+                  "Garde les coudes près du corps et une amplitude indolore.",
+                  "Repousse sans perdre le gainage ; utilise une inclinaison si nécessaire."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-slide",
+                "name": "Leg curl glissé au sol",
+                "type": "body",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "sliding"
+                ],
+                "anchor": "Sol compatible et serviette",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le bassin ; rapproche les talons des fessiers sans creuser le dos.",
+                  "Reviens lentement sans relâcher brusquement la résistance."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie que le sol permet un glissement contrôlé. Garde les hanches stables ; commence en amplitude réduite."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-hollow",
+                "name": "Hollow body",
+                "type": "body",
+                "pattern": "core",
+                "muscles": [
+                  "Abdominaux"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "hollow",
+                "level": 1,
+                "family": "hold",
+                "unilateral": false,
+                "unit": "seconds",
+                "steps": [
+                  "Allonge-toi et plaque doucement le bas du dos au sol.",
+                  "Soulève les épaules, rapproche les jambes si nécessaire.",
+                  "Maintiens la position en respirant sans creuser le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 20,
+              "max": 30,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        }
+      ],
+      "hybrid": [
+        {
+          "name": "A · Poussée et jambes mixtes",
+          "ex": [
+            {
+              "definition": {
+                "id": "bw-pushup",
+                "name": "Pompes classiques",
+                "type": "body",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "pushup",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Mains légèrement plus larges que les épaules, corps gainé.",
+                  "Descends poitrine vers le sol avec une amplitude confortable.",
+                  "Repousse en gardant le bassin dans l’alignement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 4,
+              "min": 12,
+              "max": 20,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-squat",
+                "name": "Squat avec barre élastiques",
+                "type": "smart",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "squat",
+                "level": 1,
+                "family": "squat",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Fixations et vissage de la barre contrôlés ; tubes protégés des arêtes.",
+                  "Pieds stables, genoux dans l’axe, barre placée selon la notice.",
+                  "Descends sans perdre l’appui puis remonte avec contrôle."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-row",
+                "name": "Rowing barre élastiques",
+                "type": "smart",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les tubes sous les pieds selon la notice et fixe la barre.",
+                  "Incline le buste par les hanches, dos stable.",
+                  "Tire vers le bas du ventre puis tends les bras sans arrondir le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 12,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-triceps",
+                "name": "Extensions triceps élastiques",
+                "type": "smart",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "triceps",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe les accessoires conformément à leur notice : haut de porte.",
+                  "Garde les bras aussi stables que possible ; le mouvement vient du coude.",
+                  "Tends puis replie les coudes avec contrôle et sans gêne à l’épaule."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-plank",
+                "name": "Gainage",
+                "type": "body",
+                "pattern": "core",
+                "muscles": [
+                  "Abdominaux"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "hold",
+                "unilateral": false,
+                "unit": "seconds",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Place le bassin et les côtes dans un alignement que tu contrôles.",
+                  "Respire pendant le maintien ; raccourcis la durée si la position se dégrade."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 30,
+              "max": 45,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "B · Dos et chaîne postérieure mixtes",
+          "ex": [
+            {
+              "definition": {
+                "id": "sw-rdl",
+                "name": "Soulevé de terre roumain élastiques",
+                "type": "smart",
+                "pattern": "hinge",
+                "muscles": [
+                  "Ischio-jambiers",
+                  "Fessiers"
+                ],
+                "secondary": [],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "hinge",
+                "level": 1,
+                "family": "hinge",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Pieds stables sur les tubes selon la notice, genoux légèrement fléchis.",
+                  "Recule les hanches en gardant la colonne stable.",
+                  "Redresse-toi en contractant les fessiers, sans tirer avec le bas du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-vertical",
+                "name": "Tirage vertical élastiques",
+                "type": "smart",
+                "pattern": "vertical",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Haut de porte",
+                "pose": "vertical",
+                "level": 1,
+                "family": "vertical",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Vérifie une porte solide fermée, ancrage haut du côté opposé au tirage.",
+                  "À genoux, démarre les bras élevés sans hausser les épaules.",
+                  "Amène les coudes vers les côtes puis remonte lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-lunge",
+                "name": "Fentes arrière",
+                "type": "body",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "lunge",
+                "level": 1,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-bridge",
+                "name": "Pont fessier unilatéral",
+                "type": "body",
+                "pattern": "hinge",
+                "muscles": [
+                  "Fessiers"
+                ],
+                "secondary": [
+                  "Ischio-jambiers"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "bridge",
+                "level": 1,
+                "family": "hinge",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Recule les hanches, genoux légèrement fléchis et colonne stable.",
+                  "Reviens en contractant les fessiers, sans hyperextension du dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 12,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-side",
+                "name": "Gainage latéral",
+                "type": "body",
+                "pattern": "core",
+                "muscles": [
+                  "Abdominaux"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "side",
+                "level": 1,
+                "family": "hold",
+                "unilateral": true,
+                "unit": "seconds",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Place le bassin et les côtes dans un alignement que tu contrôles.",
+                  "Respire pendant le maintien ; raccourcis la durée si la position se dégrade."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 20,
+              "max": 30,
+              "rest": 60,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        },
+        {
+          "name": "C · Masse et maîtrise mixtes",
+          "ex": [
+            {
+              "definition": {
+                "id": "sw-press",
+                "name": "Développé debout élastiques",
+                "type": "smart",
+                "pattern": "push",
+                "muscles": [
+                  "Pectoraux"
+                ],
+                "secondary": [
+                  "Triceps"
+                ],
+                "requires": [
+                  "handles",
+                  "door"
+                ],
+                "anchor": "Milieu de porte",
+                "pose": "push",
+                "level": 1,
+                "family": "push",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Ancrage au niveau du thorax, porte fermée, tirage du côté qui maintient la porte fermée.",
+                  "Avance en garde décalée, mains devant les épaules.",
+                  "Pousse sans creuser le dos, puis reviens lentement."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre. Utilise une porte solide fermée, dans un sens où ta traction la maintient fermée. Interdis l’ouverture par une autre personne pendant la série."
+              },
+              "sets": 3,
+              "min": 8,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-single",
+                "name": "Squats unilatéraux assistés",
+                "type": "body",
+                "pattern": "squat",
+                "muscles": [
+                  "Quadriceps"
+                ],
+                "secondary": [
+                  "Fessiers"
+                ],
+                "requires": [
+                  "support"
+                ],
+                "anchor": "Assistance avec appui stable",
+                "pose": "squat",
+                "level": 2,
+                "family": "squat",
+                "unilateral": true,
+                "unit": "reps",
+                "steps": [
+                  "Stabilise tes appuis et commence par le côté le plus faible.",
+                  "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                  "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 8,
+              "max": 12,
+              "rest": 120,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "sw-row",
+                "name": "Rowing barre élastiques",
+                "type": "smart",
+                "pattern": "row",
+                "muscles": [
+                  "Dos"
+                ],
+                "secondary": [
+                  "Biceps"
+                ],
+                "requires": [
+                  "bar"
+                ],
+                "anchor": "Sous les pieds",
+                "pose": "row",
+                "level": 1,
+                "family": "row",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les tubes sous les pieds selon la notice et fixe la barre.",
+                  "Incline le buste par les hanches, dos stable.",
+                  "Tire vers le bas du ventre puis tends les bras sans arrondir le dos."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Vérifie tubes, mousquetons fermés et fixations avant utilisation. Respecte la notice exacte de tes accessoires ; les kg nominaux ne sont pas des kg de charge libre."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-walkout",
+                "name": "Marche des talons depuis un pont",
+                "type": "body",
+                "pattern": "knee",
+                "muscles": [
+                  "Ischio-jambiers"
+                ],
+                "secondary": [],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "bridge",
+                "level": 1,
+                "family": "knee",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Installe-toi sur un appui stable et antidérapant.",
+                  "Stabilise le bassin ; rapproche les talons des fessiers sans creuser le dos.",
+                  "Reviens lentement sans relâcher brusquement la résistance."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Alternative au leg curl glissé sans sol glissant. Petits pas de talons, bassin stable."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "definition": {
+                "id": "bw-close",
+                "name": "Pompes serrées",
+                "type": "body",
+                "pattern": "triceps",
+                "muscles": [
+                  "Triceps"
+                ],
+                "secondary": [
+                  "Pectoraux"
+                ],
+                "requires": [],
+                "anchor": "Sol",
+                "pose": "plank",
+                "level": 1,
+                "family": "triceps",
+                "unilateral": false,
+                "unit": "reps",
+                "steps": [
+                  "Place les mains moins écartées que pour tes pompes habituelles.",
+                  "Garde les coudes près du corps et une amplitude indolore.",
+                  "Repousse sans perdre le gainage ; utilise une inclinaison si nécessaire."
+                ],
+                "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+                "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+              },
+              "sets": 3,
+              "min": 10,
+              "max": 15,
+              "rest": 90,
+              "load": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ]
+        }
+      ]
+    },
+    "active": {
+      "id": "session-mx0x4ond-1",
+      "mode": "body",
+      "day": 0,
+      "name": "A · Pectoraux, cuisses et triceps",
+      "startedAt": "2027-03-30T12:00:00.000Z",
+      "legacyDraft": false,
+      "entries": [
+        {
+          "id": "ex-mx0x4one-2",
+          "prescription": {
+            "definition": {
+              "id": "bw-pushup",
+              "name": "Pompes classiques",
+              "type": "body",
+              "pattern": "push",
+              "muscles": [
+                "Pectoraux"
+              ],
+              "secondary": [
+                "Triceps"
+              ],
+              "requires": [],
+              "anchor": "Sol",
+              "pose": "plank",
+              "level": 1,
+              "family": "pushup",
+              "unilateral": false,
+              "unit": "reps",
+              "steps": [
+                "Mains légèrement plus larges que les épaules, corps gainé.",
+                "Descends poitrine vers le sol avec une amplitude confortable.",
+                "Repousse en gardant le bassin dans l’alignement."
+              ],
+              "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+              "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+            },
+            "sets": 4,
+            "min": 12,
+            "max": 20,
+            "rest": 90,
+            "load": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "settings": {
+            "bandIds": [],
+            "setup": {
+              "limit": 0,
+              "approved": false,
+              "position": "Sol"
+            },
+            "rir": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "rows": [
+            {
+              "value": 14,
+              "load": 0,
+              "done": true,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée",
+              "resistance": {
+                "kind": "body",
+                "kg": 0
+              }
+            },
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ],
+          "revisions": []
+        },
+        {
+          "id": "ex-mx0x4one-3",
+          "prescription": {
+            "definition": {
+              "id": "bw-bulgarian",
+              "name": "Squats bulgares",
+              "type": "body",
+              "pattern": "squat",
+              "muscles": [
+                "Quadriceps"
+              ],
+              "secondary": [
+                "Fessiers"
+              ],
+              "requires": [
+                "support"
+              ],
+              "anchor": "Pied arrière sur appui stable",
+              "pose": "lunge",
+              "level": 1,
+              "family": "squat",
+              "unilateral": true,
+              "unit": "reps",
+              "steps": [
+                "Stabilise tes appuis et commence par le côté le plus faible.",
+                "Fléchis hanches et genoux dans l’axe des pieds, sans perdre les appuis.",
+                "Remonte sans rebond avec une amplitude adaptée à ta mobilité."
+              ],
+              "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+              "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+            },
+            "sets": 3,
+            "min": 12,
+            "max": 15,
+            "rest": 120,
+            "load": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "settings": {
+            "bandIds": [],
+            "setup": {
+              "limit": 0,
+              "approved": false,
+              "position": "Pied arrière sur appui stable"
+            },
+            "rir": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "rows": [
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 12,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ],
+          "revisions": []
+        },
+        {
+          "id": "ex-mx0x4one-4",
+          "prescription": {
+            "definition": {
+              "id": "bw-close",
+              "name": "Pompes serrées",
+              "type": "body",
+              "pattern": "triceps",
+              "muscles": [
+                "Triceps"
+              ],
+              "secondary": [
+                "Pectoraux"
+              ],
+              "requires": [],
+              "anchor": "Sol",
+              "pose": "plank",
+              "level": 1,
+              "family": "triceps",
+              "unilateral": false,
+              "unit": "reps",
+              "steps": [
+                "Place les mains moins écartées que pour tes pompes habituelles.",
+                "Garde les coudes près du corps et une amplitude indolore.",
+                "Repousse sans perdre le gainage ; utilise une inclinaison si nécessaire."
+              ],
+              "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+              "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+            },
+            "sets": 3,
+            "min": 10,
+            "max": 15,
+            "rest": 90,
+            "load": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "settings": {
+            "bandIds": [],
+            "setup": {
+              "limit": 0,
+              "approved": false,
+              "position": "Sol"
+            },
+            "rir": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "rows": [
+            {
+              "value": 10,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 10,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 10,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ],
+          "revisions": []
+        },
+        {
+          "id": "ex-mx0x4one-5",
+          "prescription": {
+            "definition": {
+              "id": "bw-superman",
+              "name": "Superman avec tirage des bras",
+              "type": "body",
+              "pattern": "extension",
+              "muscles": [
+                "Dos"
+              ],
+              "secondary": [],
+              "requires": [],
+              "anchor": "Sol",
+              "pose": "prone",
+              "level": 1,
+              "family": "extension",
+              "unilateral": false,
+              "unit": "reps",
+              "steps": [
+                "Installe-toi sur un appui stable et antidérapant.",
+                "Contrôle le mouvement sans élan.",
+                "Reviens lentement en conservant une amplitude confortable."
+              ],
+              "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+              "safety": "Travail de contrôle et d’endurance du dos : ne remplace pas les tractions ni un tirage avec résistance. Pas d’hyperextension lombaire."
+            },
+            "sets": 3,
+            "min": 15,
+            "max": 15,
+            "rest": 60,
+            "load": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "settings": {
+            "bandIds": [],
+            "setup": {
+              "limit": 0,
+              "approved": false,
+              "position": "Sol"
+            },
+            "rir": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "rows": [
+            {
+              "value": 15,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 15,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 15,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ],
+          "revisions": []
+        },
+        {
+          "id": "ex-mx0x4one-6",
+          "prescription": {
+            "definition": {
+              "id": "bw-plank",
+              "name": "Gainage",
+              "type": "body",
+              "pattern": "core",
+              "muscles": [
+                "Abdominaux"
+              ],
+              "secondary": [],
+              "requires": [],
+              "anchor": "Sol",
+              "pose": "plank",
+              "level": 1,
+              "family": "hold",
+              "unilateral": false,
+              "unit": "seconds",
+              "steps": [
+                "Installe-toi sur un appui stable et antidérapant.",
+                "Place le bassin et les côtes dans un alignement que tu contrôles.",
+                "Respire pendant le maintien ; raccourcis la durée si la position se dégrade."
+              ],
+              "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+              "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+            },
+            "sets": 3,
+            "min": 30,
+            "max": 45,
+            "rest": 60,
+            "load": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "settings": {
+            "bandIds": [],
+            "setup": {
+              "limit": 0,
+              "approved": false,
+              "position": "Sol"
+            },
+            "rir": "",
+            "tempo": "2–0–1",
+            "range": "Confortable et contrôlée"
+          },
+          "rows": [
+            {
+              "value": 30,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 30,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            },
+            {
+              "value": 30,
+              "load": 0,
+              "done": false,
+              "rir": "",
+              "tempo": "2–0–1",
+              "range": "Confortable et contrôlée"
+            }
+          ],
+          "revisions": []
+        }
+      ],
+      "focusEntryId": "ex-mx0x4one-2",
+      "environment": "home",
+      "status": "running",
+      "pausedMs": 0
+    },
+    "history": [],
+    "memory": {
+      "bw-pushup": {
+        "bandIds": [],
+        "setup": {
+          "limit": 0,
+          "approved": false,
+          "position": "Sol"
+        },
+        "rir": "",
+        "tempo": "2–0–1",
+        "range": "Confortable et contrôlée"
+      }
+    },
+    "timer": {
+      "end": 1806408091000,
+      "totalMs": 90000,
+      "paused": false
+    },
+    "premium": {
+      "schema": 1,
+      "profile": {
+        "name": "Essai",
+        "heightCm": "",
+        "startWeight": 70,
+        "goalWeight": 75,
+        "goalSessions": 3
+      },
+      "appearance": {
+        "theme": "lime",
+        "custom": "#caff18",
+        "mode": "dark"
+      },
+      "training": {
+        "sound": true,
+        "haptics": true,
+        "autoRestScreen": true
+      },
+      "favorites": [
+        "bw-pushup"
+      ],
+      "customExercises": [
+        {
+          "id": "custom-mx0x4oni-s9wxf77",
+          "name": "Personnel",
+          "type": "body",
+          "pattern": "push",
+          "muscles": [
+            "Pectoraux"
+          ],
+          "secondary": [
+            "Triceps"
+          ],
+          "requires": [],
+          "anchor": "Sol",
+          "pose": "plank",
+          "level": 1,
+          "family": "pushup",
+          "unilateral": false,
+          "unit": "reps",
+          "steps": [
+            "Mains légèrement plus larges que les épaules, corps gainé.",
+            "Descends poitrine vers le sol avec une amplitude confortable.",
+            "Repousse en gardant le bassin dans l’alignement."
+          ],
+          "errors": "Évite l’élan, le blocage respiratoire prolongé et les amplitudes douloureuses.",
+          "safety": "Arrête le mouvement en cas de douleur. Adapte la variante à ton niveau."
+        }
+      ],
+      "programLibrary": null,
+      "activePrograms": {},
+      "abandoned": []
+    }
+  }
+}

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+manifest.webmanifest -text
+tests/fixtures/published-v2/index.html -text
