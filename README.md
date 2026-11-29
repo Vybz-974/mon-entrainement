@@ -1,8 +1,8 @@
-# Mon Entraînement — V3.2 stable
+# Mon Entraînement — V3.2.1 stable
 
-Application PWA mobile, sans compte ni synchronisation. L'adresse principale reste https://vybz-974.github.io/mon-entrainement/ . Version 3.2.0 du 29 novembre 2026.
+Application PWA mobile, sans compte ni synchronisation. L'adresse principale reste https://vybz-974.github.io/mon-entrainement/ . Version 3.2.1 du 29 novembre 2026.
 
-Cette livraison conserve les quatre modes, la direction artistique, les 63 illustrations, les programmes personnalisables de 1 à 7 séances, les historiques, pesées, favoris, bilans et sauvegardes. Le dernier ajustement est une échelle RIR 0 à 5+, commune aux séances, fiches d'exercices et éditeurs. La cible recommandée et le ressenti facultatif sont séparés. Aucun nouveau changement du moteur sportif n'est inclus.
+Cette livraison conserve les quatre modes, la direction artistique, les 63 illustrations, les programmes personnalisables de 1 à 7 séances, les historiques, pesées, favoris, bilans et sauvegardes. Le correctif V3.2.1 distingue les orientations force et remise en forme, explique les bases communes des objectifs musculaires et demande un aperçu validé avant adaptation d’un programme existant. Les quatre réinitialisations disposent d’un périmètre précis, d’un export proposé et de deux confirmations pour l’effacement complet. L’échelle RIR facultative reste conservée.
 
 ## Construire et tester
 
@@ -16,7 +16,7 @@ node tools/build.mjs --standalone dist-standalone
 npm test
 ```
 
-La suite comprend 151 tests, dont 8 pour le RIR, ainsi que les régressions de migration, restauration, cycles, archivage, matériel et cache. Les essais physiques sur iPhone, Safari, sélecteurs de fichiers, son et vibrations ne sont pas simulés par ces tests.
+La suite comprend 174 tests, dont les contrôles du RIR, des objectifs et des réinitialisations, ainsi que les régressions de migration, restauration, cycles, archivage, matériel et cache. Les essais physiques sur iPhone, Safari, sélecteurs de fichiers, son et vibrations ne sont pas simulés par ces tests.
 
 Le contenu de `dist-release` constitue le paquet Pages. Les fichiers racine index.html, sw.js, manifest, icônes et assets sont sa copie prête à servir, conservée pour la publication du dépôt existant depuis main à la racine. Le workflow manuel permet aussi un déploiement par GitHub Actions si Pages utilise cette source. Ne pas changer la source de Pages sans nécessité.
 
@@ -37,3 +37,13 @@ Avant mise à jour, conserver un export JSON personnel indépendant. Fermer puis
 - docs/VALIDATION-STABLE-V32.md : contrôles et limites de cette livraison.
 
 Le jeu de référence tests/fixtures/published-v2/index.html conserve l'ancien lecteur publié pour vérifier la réexportation des extensions sans perte. Les rapports des phases précédentes ne sont pas des certificats de tests physiques iPhone.
+
+## Correctif V3.2.1
+
+Voir [docs/CORRECTIF-V321.md](docs/CORRECTIF-V321.md) pour l’audit, les règles, leurs références et le périmètre exact des réinitialisations. [docs/VALIDATION-V321.md](docs/VALIDATION-V321.md) détaille les tests. Les 504 combinaisons de fréquence, objectif, niveau et environnement du nouveau test sont distinctes de l’ancienne matrice de stabilisation.
+
+Aucun programme existant n’est recalculé à l’ouverture. Un changement d’objectif passe par l’aperçu avant/après et la validation « Appliquer aux prochaines séances ». Les anciens objectifs personnalisés restent conservés. Les conseils par objectif sont attachés aux nouvelles prescriptions ; une séance commencée conserve les siens.
+
+Réinitialisation : Profil → Préférences d’entraînement → Réinitialisation. Les actions partielles gardent l’historique, les records et les pesées. Les programmes d’origine sont ajoutés sans effacer ceux déjà enregistrés. L’effacement complet retire aussi les copies internes de ce jeu local après la seconde confirmation. Garder l’export externe proposé si un retour est souhaité. Les versions de test et les autres appareils restent séparés.
+
+Le repère de retour avant cette livraison est `v3.2.0` (commit b1afad0f49282ce62514ccf6699f78aec81c34e6). Le code antérieur ne peut pas récupérer des données volontairement effacées : seul un export personnel complet permet cette restauration.

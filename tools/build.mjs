@@ -7,7 +7,7 @@ const live=process.argv.includes('--release'),standalone=process.argv.includes('
 if(testSite&&(live||standalone))throw Error('Le site de test doit être construit séparément.');
 const output=path.resolve(process.argv.find((v,i)=>i>1&&!v.startsWith('--'))||(testSite?'dist-test':live?'dist-release':'dist-preview'));
 await mkdir(output,{recursive:true});
-const names=['legacy','config','catalog','media','anatomy','engine','coaching','visuals','premium','science','programmer','education','coaching-ui','rir','premium-ui','cycles-ui','app'];
+const names=['legacy','config','catalog','media','anatomy','objectives','engine','coaching','visuals','premium','science','programmer','education','coaching-ui','rir','reset','patch-ui','premium-ui','cycles-ui','app'];
 let bundle='const __modules={};\n';
 for(const name of names){
  let source=await readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8');
@@ -23,9 +23,9 @@ for(const name of names){
  bundle+=`__modules[${JSON.stringify(name)}]=(()=>{\n${source}\nreturn {${bindings.join(',')}};\n})();\n`;
 }
 const [html,baseCss,manifest,refinement]=await Promise.all([readFile(new URL('../src/shell.html',import.meta.url),'utf8'),readFile(new URL('../src/premium.css',import.meta.url),'utf8'),readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../src/refinement.css',import.meta.url),'utf8')]);
-const css=baseCss+'\n'+refinement+'\n'+await readFile(new URL('../src/cycles.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/coaching.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/rir.css',import.meta.url),'utf8');
+const css=baseCss+'\n'+refinement+'\n'+await readFile(new URL('../src/cycles.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/coaching.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/rir.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/patch.css',import.meta.url),'utf8');
 let result=html.replace('<link rel="stylesheet" href="styles.css">',`<style>${css}</style>`).replace('<script type="module" src="app.mjs"></script>',`<script>\n${bundle.replace(/<\/script/gi,'<\\/script')}\n</script>`).replace('FORCE & MASSE · V2',live?'FORCE & MASSE · MULTIMODE':'MULTIMODE · EN TEST').replace('Mon entraînement</title>',`Mon entraînement${live?'':' · V3.2 en test'}</title>`);
-if(live)result=result.replace('Version de développement · V3.2','Version 3.2 stable');
+if(live)result=result.replace('Version de développement · V3.2','Version 3.2.1 stable');
 if(testSite)result=result.replaceAll('Version de développement · V3.2','V3.2 · Test iPhone séparé').replace('Mon entraînement · V3.2 en test</title>','Mon entraînement · Test iPhone V3.2</title>').replace('content="Musculation"','content="Muscu Test V3.2"');
 result=result.replace('</body>','<dialog id="sheet"><div class="sheet-toolbar"><button data-action="close-sheet" aria-label="Fermer la fiche" class="secondary">Fermer</button></div><div id="sheet-error" class="error-banner" role="alert" hidden></div><div id="sheet-content"></div></dialog></body>');
 if(standalone)result=result.replace(/\s*<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g,'').replace('href="./"','href="#"');

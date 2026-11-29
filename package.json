@@ -1,12 +1,12 @@
 {
   "name": "mon-entrainement-multimode",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
     "build:release": "node tools/build.mjs --release",
-    "test": "node --test tests/engine.test.mjs tests/integration.test.mjs tests/premium.test.mjs tests/visuals.test.mjs tests/pwa.test.mjs tests/cycles.test.mjs tests/stabilisation.test.mjs tests/coaching.test.mjs tests/rir.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/integration.test.mjs tests/premium.test.mjs tests/visuals.test.mjs tests/pwa.test.mjs tests/cycles.test.mjs tests/stabilisation.test.mjs tests/coaching.test.mjs tests/rir.test.mjs tests/objectives.test.mjs tests/reset.test.mjs",
     "start": "node tools/preview.mjs"
   }
 }

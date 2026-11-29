@@ -1,3 +1,4 @@
+import * as O from './objectives.mjs';
 import {clone,LEGACY_KEY,LEGACY_PLAN,defaultProgram,validateBackup as validateLegacy,Store as LegacyStore} from './legacy.mjs';
 import {CATALOG,MODES,EQUIPMENT,byId,initialInventory,presets} from './catalog.mjs';
 export const PREVIEW_KEY='muscu_mathieu_v32_preview';
@@ -143,10 +144,10 @@ export function finish(db,now=Date.now()){
  if(s.legacyDraft){if(next.v2?.active)delete next.v2.active[s.day];next.drafts[s.day]={};if(next.v2)next.v2.timer=null;}
  if(s.plannedSession===false){next.v3.active=null;next.v3.timer=null;next.v3.slot=Math.min(next.v3.slot,trainingDays(next).length-1);return next;}const finishedId=s.programId||next.v3.premium?.pendingLegacyProgramId||trainingId(next),selectedId=trainingId(next),record=next.v3.premium?.programLibrary?.find(p=>p.id===finishedId),days=record?.days||Array.from({length:s.cycleLength||3},()=>({})),dayIndex=s.dayId?days.findIndex(d=>d.id===s.dayId):-1,nextIndex=((dayIndex>=0?dayIndex:s.day)+1)%days.length;next.v3.active=null;next.v3.timer=null;if(next.v3.premium){next.v3.premium.programCursors={...next.v3.premium.programCursors,[finishedId]:nextIndex};delete next.v3.premium.pendingLegacyProgramId;}next.v3.slot=finishedId===selectedId?nextIndex:Math.min(next.v3.premium?.programCursors?.[selectedId]||0,trainingDays(next).length-1);return next;
 }
-export function progression(db,entry){
+function baseProgression(db,entry){
  const ex=entry.prescription.definition,last=previous(db,ex),p=entry.prescription;
  if(!last){const reserve=entry.prescription.rir===undefined||entry.prescription.rir===''?'1 à 2':entry.prescription.rir;return {text:ex.unit==='seconds'?'Choisis une durée de maintien maîtrisée et respire sans perdre la position.':ex.type==='smart'?'Choisis une combinaison confortable. Ne convertis pas tes charges de salle en élastiques.':ex.type==='body'?`Choisis une variante maîtrisée, avec ${reserve} répétitions en réserve comme repère.`:`Les dernières charges de salle sont tes repères. Garde ${reserve} répétitions en réserve comme repère.`,options:[]};}
- const rows=last.rows,complete=rows.length>=p.sets&&rows.every(r=>r.value>=p.max&&r.rir!==''&&r.rir>=1&&r.range===rows[0].range&&r.tempo===rows[0].tempo);
+ const rows=last.rows,complete=rows.length>=p.sets&&rows.every(r=>r.value>=p.max&&r.rir!==''&&r.rir>=(p.progressionGoal&&Number.isInteger(p.rir)?Math.max(1,p.rir):1)&&r.range===rows[0].range&&r.tempo===rows[0].tempo);
  if(!complete)return {text:`Conserve cette variante et ${ex.type==='smart'?'le même montage':'une difficulté maîtrisée'}. Vise le haut de la plage sur toutes les séries avec une amplitude et un tempo comparables.`,options:[]};
  if(ex.type==='smart'){
   const resistance=rows[0].resistance;if(!resistance||!rows.every(r=>JSON.stringify(r.resistance)===JSON.stringify(resistance)))return {text:'Les montages ont changé entre les séries. Stabilise la combinaison et la position avant de comparer.',options:[]};
@@ -160,3 +161,5 @@ export function progression(db,entry){
 export function records(db){const out=new Map();for(const h of allHistory(db))for(const e of h.entries)for(const r of e.rows.filter(r=>r.done)){const ex=e.prescription.definition,key=ex.id+'|'+ex.type+(ex.type==='smart'?'|'+JSON.stringify(r.resistance):'');const score=ex.type==='gym'?+r.load*1000+r.value:ex.type==='body'?+r.load*1000+r.value:r.value;const prev=out.get(key);if(!prev||score>prev.score)out.set(key,{ex,row:r,date:h.date,score});}return [...out.values()];}
 
 export function displayGuide(ex){const current=byId(ex.id);return current&&['sw-row','sw-pullover','sw-hip','sw-reverse'].includes(ex.id)?{...ex,steps:clone(current.steps),safety:current.safety,anchor:current.anchor}:ex;}
+
+export function progression(db,entry){const result=baseProgression(db,entry),note=O.progressionNote(entry.prescription.progressionGoal);return {...result,text:result.text+(note?' '+note:'')};}

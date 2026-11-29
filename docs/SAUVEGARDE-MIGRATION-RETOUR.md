@@ -27,3 +27,14 @@ Le RIR conserve son format numérique ou vide. Les anciennes valeurs, y compris 
 Les anciens lecteurs n'interprètent pas tous les cycles V3.2 de 4 à 7 séances ni l'inventaire enrichi. Aucune conversion inverse ou fusion des nouvelles séances n'est promise. Une archive de code ne restaure pas les données utilisateur à elle seule.
 
 Une annulation de code V3.2 vers une version V3.2 antérieure peut aussi être faite avec un commit de rétablissement, sans réécrire l'historique Git. Pour une V2, privilégier le paquet antérieur complet et sa sauvegarde personnelle adaptée.
+
+
+## Complément V3.2.1
+
+La V3.2 stable publiée avant ce correctif est sauvegardée au commit b1afad0f49282ce62514ccf6699f78aec81c34e6 (tag v3.2.0), dans Sauvegarde-avant-V321.zip et Historique-avant-V321.bundle. Le correctif garde le même stockage, la même identité installée et les mêmes ressources visuelles. Aucun programme n’est adapté sans aperçu puis validation explicite. Le champ de progression par objectif est additif aux nouvelles prescriptions et n’est pas écrit rétroactivement.
+
+Les actions partielles de réinitialisation proposent un JSON externe et conservent la copie brute avant la dernière action sous le suffixe _before_reset. Elles préservent les historiques, records et pesées. La restauration des programmes d’origine ajoute quatre programmes et conserve les précédents. La remise à zéro du cycle est bloquée pendant une séance ou un brouillon à terminer.
+
+L’effacement complet demande deux confirmations. Il retire le jeu local et ses copies internes, avec retour au premier démarrage. Il ne supprime ni les fichiers exportés, ni d’autres applications, ni les versions de test, ni les données d’un autre appareil. Un export complet peut être restauré par l’import habituel après cet effacement. Annuler une confirmation ne modifie pas les données.
+
+Pour revenir au code V3.2.0, rétablir le contenu racine de son paquet ou un commit de rétablissement, conserver l’adresse puis actualiser le worker avec du réseau. Conserver d’abord un export de l’état courant. Un retour de code ne restaure jamais un historique effacé ; un fichier JSON personnel indépendant est nécessaire.
