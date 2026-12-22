@@ -1,4 +1,5 @@
 import * as O from './objectives.mjs';
+import * as T from './techniques.mjs';
 import {clone,LEGACY_KEY,LEGACY_PLAN,defaultProgram,validateBackup as validateLegacy,Store as LegacyStore} from './legacy.mjs';
 import {CATALOG,MODES,EQUIPMENT,byId,initialInventory,presets} from './catalog.mjs';
 export const PREVIEW_KEY='muscu_mathieu_v32_preview';
@@ -25,16 +26,51 @@ export function validateInventory(inv){
  check(['standard','xl'].includes(inv.anchorModel)&&inv.anchorLimit===(inv.anchorModel==='xl'?100:70)&&Number.isInteger(inv.revision)&&inv.revision>=0);
  return inv;
 }
+const setValueValid=(value,ex)=>Number.isInteger(value)&&number(value,1,ex.unit==='seconds'?600:100);
+const resistanceValue=(row,ex)=>ex.type==='smart'?row.resistance?.nominal:row.load;
+function validateTechnique(row,ex){
+ const technique=row.technique;
+ if(technique===undefined)return;
+ const {kind,steps,planned}=technique||{};
+ if(planned!==undefined)check(typeof planned==='boolean');
+ check(['drop','triple'].includes(kind)&&Array.isArray(steps)&&steps.length>=1&&steps.length<=2&&(kind!=='triple'||steps.length===2),'Enchaînement incomplet.');
+ for(const step of steps){
+  validDefinition(step.definition);
+  check(setValueValid(step.value,step.definition),'Indique les répétitions ou la durée de chaque passage.');
+  if(step.definition.type==='smart'){
+   const r=step.resistance;
+   check(step.load===''&&r?.kind==='smart'&&Array.isArray(r.bands)&&r.bands.length>0&&r.bands.length<=32&&obj(r.setup)&&number(r.nominal,.5,500),'Montage de l’enchaînement invalide.');
+   for(const b of r.bands)check(obj(b)&&text(b.id)&&text(b.name)&&number(b.kg,.5,100));
+   check(r.nominal===r.bands.reduce((sum,b)=>sum+b.kg,0),'Résistance nominale invalide.');
+  }else check(number(step.load,0,1000),'Indique la charge ou le lest de chaque passage.');
+ }
+ const ids=[ex.id,...steps.map(step=>step.definition.id)];
+ if(kind==='triple')check(new Set(ids).size===3,'Choisis trois exercices distincts.');
+ else {
+  let load=resistanceValue(row,ex);
+  for(const step of steps){
+   const next=resistanceValue(step,ex);
+   check(step.definition.id===ex.id&&step.definition.type===ex.type&&typeof load==='number'&&next<load,'Baisse la charge ou la résistance à chaque passage.');
+   load=next;
+  }
+ }
+}
 function validateEntry(entry){
  check(obj(entry)&&text(entry.id,150));validPrescription(entry.prescription);check(Array.isArray(entry.rows)&&entry.rows.length>=1&&entry.rows.length<=10);
  for(const row of entry.rows){
   check(obj(row)&&typeof row.done==='boolean'&&(row.value===''||number(row.value,1,600))&&(row.load===''||number(row.load,0,1000))&&(row.rir===''||number(row.rir,0,6))&&text(row.tempo,80)&&text(row.range,120));
+  if(row.techniqueGroup!==undefined)check(validId(row.techniqueGroup)&&row.done);
+  validateTechnique(row,entry.prescription.definition);
   if(row.resistance){const r=row.resistance;check(obj(r)&&['gym','body','smart'].includes(r.kind));if(r.kind==='smart'){check(Array.isArray(r.bands)&&number(r.nominal,0,3200)&&obj(r.setup));for(const b of r.bands)check(obj(b)&&text(b.id)&&text(b.name)&&number(b.kg,.5,100));}}
  }
  if(entry.revisions)check(Array.isArray(entry.revisions)&&entry.revisions.length<=100);
  validSettings(entry.settings);
 }
-function validateSession(s){check(obj(s)&&text(s.id,150)&&when(s.startedAt)&&Object.hasOwn(MODES,s.mode)&&Number.isInteger(s.day)&&s.day>=0&&s.day<=6&&text(s.name,119)&&Array.isArray(s.entries)&&s.entries.length>=1&&s.entries.length<=100);for(const e of s.entries)validateEntry(e);if(s.date)check(when(s.date));}
+function validatePlan(plan){
+ check(obj(plan)&&['drop','triple'].includes(plan.kind)&&Array.isArray(plan.exerciseIds)&&
+  plan.exerciseIds.length===(plan.kind==='triple'?3:1)&&plan.exerciseIds.every(validId)&&new Set(plan.exerciseIds).size===plan.exerciseIds.length);
+}
+function validateSession(s){check(obj(s)&&text(s.id,150)&&when(s.startedAt)&&Object.hasOwn(MODES,s.mode)&&Number.isInteger(s.day)&&s.day>=0&&s.day<=6&&text(s.name,119)&&Array.isArray(s.entries)&&s.entries.length>=1&&s.entries.length<=100);for(const e of s.entries)validateEntry(e);if(s.techniquePlan!==undefined)validatePlan(s.techniquePlan);if(s.date)check(when(s.date));}
 export function validateDB(db){
  validateLegacy(db);
  if(db.v3!==undefined){const v=db.v3;check(obj(v)&&v.version===3&&Object.hasOwn(MODES,v.mode)&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<7&&obj(v.programs)&&obj(v.memory)&&Array.isArray(v.history));validateInventory(v.inventory);
@@ -87,13 +123,17 @@ function newEntry(db,p){
  const load=p.load!==''?p.load:last?last.load:'';
  return {id:uid('ex'),prescription:clone(p),settings,rows:Array.from({length:p.sets},()=>({value:p.min,load:p.definition.type==='body'?(load===''?0:load):load,done:false,rir:'',tempo:p.tempo,range:p.range})),revisions:[]};
 }
-export function start(db,mode=state(db).mode,day=state(db).slot,now=Date.now()){
+export function start(db,mode=state(db).mode,day=state(db).slot,now=Date.now(),custom=null){
  const next=evolve(db);if(next.v3.active)return next;
- const days=trainingDays(db,mode);check(Number.isInteger(+day)&&day>=0&&day<days.length,'Séance inconnue dans ce cycle.');let p=compatibleProgram(next,mode,day),legacyDraft=false;
- const old=mode==='gym'&&!db.v3?.premium?.activeProgramId?(db.v2?.active?.[day]||((Object.keys(db.drafts[day]||{}).length)?{plan:LEGACY_PLAN[day],rows:db.drafts[day]}:null)):null;
+ const days=trainingDays(db,mode);check(Number.isInteger(+day)&&day>=0&&day<days.length,'Séance inconnue dans ce cycle.');let p=custom||compatibleProgram(next,mode,day),legacyDraft=false;
+ const old=!custom&&mode==='gym'&&!db.v3?.premium?.activeProgramId?(db.v2?.active?.[day]||((Object.keys(db.drafts[day]||{}).length)?{plan:LEGACY_PLAN[day],rows:db.drafts[day]}:null)):null;
  if(old){p={name:old.plan.name,ex:old.plan.ex.map(ex=>({definition:definitionFor(ex[0]),sets:ex[1],min:ex[2],max:ex[2],load:ex[3],rest:ex[4],tempo:'2–0–1',range:'Confortable et contrôlée'}))};legacyDraft=true;}
  const active={id:uid('session'),mode,day:+day,name:p.name,programId:trainingId(db,mode),programName:db.v3?.premium?.programLibrary?.find(p=>p.id===trainingId(db,mode))?.name||'Programme '+MODES[mode],dayId:days[day]?.id||null,cycleLength:days.length,programRevision:db.v3?.premium?.programLibrary?.find(p=>p.id===trainingId(db,mode))?.revision||0,startedAt:new Date(now).toISOString(),legacyDraft,entries:p.ex.map(row=>newEntry(next,row))};
  if(old)for(const [key,row]of Object.entries(old.rows)){const [i,j]=key.split('_').map(Number);if(active.entries[i]?.rows[j])active.entries[i].rows[j]={...active.entries[i].rows[j],load:row.kg===''?'':+row.kg,value:+row.reps,done:row.done};}
+ const program=next.v3.premium?.programLibrary?.find(record=>record.id===active.programId);
+ const techniquePlan=!custom&&!legacyDraft&&T.plannedTechniqueAvailable(next.v3.history,now)&&T.courseTechnique(program,+day,T.nextTechniqueKind(next.v3.history,active.programId));
+ if(custom)active.plannedSession=false;
+ if(techniquePlan)active.techniquePlan={kind:techniquePlan.kind,exerciseIds:techniquePlan.exerciseIds};
  active.focusEntryId=active.entries[0].id;next.v3.active=active;next.v3.mode=mode;next.v3.slot=+day;return next;
 }
 export function current(db){return state(db).active;}
@@ -105,26 +145,76 @@ export function combinations(inv,target,limit=500){
  return [...sums].filter(([total])=>total>0).map(([total,ids])=>({total,ids,distance:Math.abs(total-target)})).sort((a,b)=>a.distance-b.distance||a.ids.length-b.ids.length||a.total-b.total).slice(0,5);
 }
 export function selectedBands(entry,inv){return entry.settings.bandIds.map(id=>inv.bands.find(b=>b.id===id&&b.enabled)).filter(Boolean);}
+function bandResistance(entry,inv,ids=entry.settings.bandIds){
+ const ex=entry.prescription.definition,setup=entry.settings.setup;
+ const bands=selectedBands({settings:{bandIds:ids}},inv),nominal=bands.reduce((sum,b)=>sum+b.kg,0);
+ check(bands.length&&bands.length===ids.length&&new Set(ids).size===ids.length,'Choisis des élastiques disponibles.');
+ check(setup.approved&&number(setup.limit,.5,500),'Vérifie le montage et renseigne sa limite issue de ta notice.');
+ check(nominal<=setup.limit,'La combinaison dépasse la limite de ce montage.');
+ if(ex.requires.includes('door'))check(nominal<=inv.anchorLimit,'La combinaison dépasse la limite de l’ancrage déclaré.');
+ return {kind:'smart',bands:clone(bands),nominal,setup:clone(setup)};
+}
+export function techniqueEntries(db,entry){
+ const {active,inventory}=state(db);
+ return (active?.entries||[]).filter(candidate=>{
+  const ex=candidate.prescription.definition;
+  return !candidate.closed&&ex.id!==entry.prescription.definition.id&&available(ex,inventory)
+   &&(ex.type!=='smart'||(candidate.settings.setup.approved&&selectedBands(candidate,inventory).length));
+ });
+}
+export function recordTechnique(db,index,rowIndex,kind,base,steps,now=Date.now(),withPlan=false){
+ const {active,inventory}=state(db),entry=active?.entries[index],original=entry?.rows[rowIndex];
+ check(original&&!original.done&&!entry.closed,'Choisis une série à valider.');
+ check(['drop','triple'].includes(kind)&&Array.isArray(steps)&&steps.length>=1&&steps.length<=2,'Enchaînement invalide.');
+ const candidates=techniqueEntries(db,entry);
+ const extra=steps.map(step=>{
+  const target=kind==='drop'?entry:candidates.find(candidate=>candidate.id===step.entryId);
+  check(target,'Choisis un exercice disponible dans cette séance.');
+  const ex=target.prescription.definition;
+  const resistance=ex.type==='smart'?bandResistance(target,inventory,kind==='drop'?step.bandIds:undefined):undefined;
+  return {definition:clone(ex),value:step.value,load:ex.type==='smart'?'':step.load,...(resistance?{resistance}:{})};
+ });
+ const planned=withPlan?T.sessionTechnique(active):null;
+ if(withPlan)check(planned?.kind===kind&&planned.entries[0]===entry&&planned.indexes[0]===rowIndex,'Cette série n’est plus disponible pour l’enchaînement prévu.');
+ const usesPlan=kind==='triple'&&planned?.kind===kind&&planned.entries[0]===entry&&planned.indexes[0]===rowIndex&&
+  steps.every((step,i)=>step.entryId===planned.entries[i+1]?.id);
+ if(withPlan&&kind==='triple')check(usesPlan,'Les trois exercices prévus doivent encore être disponibles.');
+ if(!usesPlan)return completeSet(db,index,rowIndex,{...base,done:true,technique:{kind,steps:extra,...(withPlan?{planned:true}:{})}},now);
+ const group=uid('triple');
+ let next=db;
+ for(const [i,step] of extra.entries()){
+  const companion=planned.entries[i+1],position=active.entries.indexOf(companion),j=planned.indexes[i+1];
+  next=completeSet(next,position,j,{value:step.value,load:step.load,done:true,rir:'',tempo:companion.settings.tempo,range:companion.settings.range,techniqueGroup:group},now);
+ }
+ return completeSet(next,index,rowIndex,{...base,done:true,technique:{kind,steps:extra,planned:true},techniqueGroup:group},now);
+}
 export function completeSet(db,index,rowIndex,patch={},now=Date.now()){
  const next=evolve(db),entry=next.v3.active?.entries[index];check(entry&&!entry.closed,'Exercice absent ou remplacé.');const row=entry.rows[rowIndex];check(row,'Série absente.');const done=patch.done??!row.done;
  Object.assign(row,clone(patch));const ex=entry.prescription.definition;
- check(number(row.value,1,ex.unit==='seconds'?600:100)&&Number.isInteger(row.value),'Indique un nombre entier de répétitions ou de secondes.');
+ check(setValueValid(row.value,ex),'Indique un nombre entier de répétitions ou de secondes.');
  check(row.rir===''||(Number.isInteger(row.rir)&&number(row.rir,0,6)),'Le RIR doit être compris entre 0 et 6.');check(text(row.tempo,80)&&text(row.range,120));
  const wasDone=db.v3.active.entries[index].rows[rowIndex].done;
  if(done&&wasDone){if(ex.type!=='smart'){check(number(row.load,0,1000),'Charge invalide.');row.resistance={kind:ex.type,kg:row.load};}}
  if(done&&!wasDone){check(available(ex,next.v3.inventory),'Ce matériel n’est plus disponible. Choisis une alternative ou adapte l’inventaire.');
   if(ex.type==='smart'){
-   const bands=selectedBands(entry,next.v3.inventory),nominal=bands.reduce((n,b)=>n+b.kg,0),setup=entry.settings.setup;
-   check(bands.length&&bands.length===entry.settings.bandIds.length,'Choisis des élastiques disponibles.');
-   check(setup.approved&&number(setup.limit,.5,500),'Vérifie le montage et renseigne sa limite issue de ta notice.');
-   check(nominal<=setup.limit,'La combinaison dépasse la limite de ce montage.');
-   if(ex.requires.includes('door'))check(nominal<=next.v3.inventory.anchorLimit,'La combinaison dépasse la limite de l’ancrage déclaré.');
-   row.resistance={kind:'smart',bands:clone(bands),nominal,setup:clone(setup)};row.load='';
+   row.resistance=bandResistance(entry,next.v3.inventory);row.load='';
   }else{check(number(row.load,0,1000),'Renseigne la charge ou le lest (0 pour le poids du corps).');row.resistance={kind:ex.type,kg:row.load};}
   if(!wasDone)next.v3.timer={end:now+entry.prescription.rest*1000};
   next.v3.memory[ex.id]=clone(entry.settings);
   if(ex.type==='gym')for(const pending of entry.rows)if(!pending.done&&pending!==row&&pending.load==='')pending.load=row.load;
  }
+ if(wasDone&&!done){
+  if(row.techniqueGroup){
+   check(row.technique,'Annule le triple set depuis son premier exercice.');
+   for(const e of next.v3.active.entries)for(const member of e.rows)if(member.techniqueGroup===row.techniqueGroup&&member!==row){
+    check(!e.closed,'Ce triple set contient un exercice déjà archivé.');
+    member.done=false;delete member.techniqueGroup;delete member.resistance;
+   }
+   delete row.techniqueGroup;
+  }
+  delete row.technique;
+ }
+ validateTechnique(row,ex);
  row.done=done;next.v3.active.focusEntryId=entry.id;return next;
 }
 export function replaceExercise(db,index,exerciseId){

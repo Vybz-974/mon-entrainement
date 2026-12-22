@@ -1,5 +1,6 @@
 import * as E from './engine.mjs';
 import * as O from './objectives.mjs';
+import {TECHNIQUE_OPTIONS} from './techniques.mjs';
 import {MUSCLES,MODES,EQUIPMENT} from './catalog.mjs';
 const clone=E.clone;
 export const LEVELS={novice:'Débutant',intermediate:'Intermédiaire',advanced:'Avancé'};
@@ -15,7 +16,8 @@ export const STRUCTURES={
 };
 export function compatibleStructures(config){return Object.entries(STRUCTURES).filter(([,s])=>config.frequency>=s.min&&(!s.experienced||config.level!=='novice')).map(([id])=>id);}
 export function normalizeConfig(input={}){
- const c={name:'Mon programme',goal:'hypertrophy',level:'intermediate',frequency:3,minutes:60,structure:'fullbody',cycleLength:3,mode:'gym',priorities:[],preferred:[],excluded:[],...clone(input)};
+ const c={name:'Mon programme',goal:'hypertrophy',level:'intermediate',frequency:3,minutes:60,structure:'fullbody',cycleLength:3,mode:'gym',techniqueMode:'auto',priorities:[],preferred:[],excluded:[],...clone(input)};
+ E.check(Object.hasOwn(TECHNIQUE_OPTIONS,c.techniqueMode),'Choisis un format de séries valide.');
  E.check(LEVELS[c.level]&&MODES[c.mode]&&['mass','force','hypertrophy','recomposition','cut','fitness'].includes(c.goal),'Objectif, niveau ou environnement invalide.');
  E.check(Number.isInteger(c.frequency)&&c.frequency>=1&&c.frequency<=7,'Objectif hebdomadaire : 1 à 7 séances.');
  E.check(Number.isInteger(c.minutes)&&c.minutes>=15&&c.minutes<=120,'Durée disponible : 15 à 120 minutes.');
@@ -69,6 +71,7 @@ export function generate(db,input){
  record.notices.push(...loadWarnings(record));if(c.level==='novice'&&c.frequency>4)record.notices.push('Fréquence élevée pour débuter : volume quotidien réduit. Ajuste la fréquence selon ta disponibilité et ton ressenti.');const v=volume(record);for(const m of c.priorities)if(!v.sets[m])record.notices.push('Priorité '+m+' non couverte : matériel ou structure à adapter.');
  if(c.mode==='body'&&!pool.some(e=>e.muscles.includes('Dos')))record.notices.push('Sans barre, anneaux ni résistance, aucun vrai tirage pour le dos : Superman n’est pas un équivalent.');
  if(c.frequency===1)record.notices.push('Une séance par semaine reste possible ; le volume et les stimulations disponibles sont limités.');
+ record.techniqueMode=c.techniqueMode;
  record.objectiveExplanation=O.explanation(c.goal);
  record.notices.push('Durée et séries hebdomadaires indicatives, selon une rotation régulière du cycle. Aucune récupération physiologique n’est mesurée.');
  return record;

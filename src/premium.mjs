@@ -1,7 +1,9 @@
+import * as T from './techniques.mjs';
 import * as O from './objectives.mjs';
 import * as E from './engine.mjs';
 import {byId,MODES,MUSCLES} from './catalog.mjs';
 import {THEMES} from './config.mjs';
+import * as S from './special-workouts.mjs';
 import * as H from './coaching.mjs';
 const {clone,check}=E;
 const id=prefix=>`${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
@@ -14,7 +16,61 @@ export class Store extends E.Store{constructor(storage,key=E.PREVIEW_KEY){super(
 export function setPreferences(db,patch){const n=evolve(db);for(const [key,value]of Object.entries(patch)){if(['profile','appearance','training'].includes(key))n.v3.premium[key]={...n.v3.premium[key],...clone(value)};}if(patch.profile?.goalSessions&&patch.profile.goalSessions<=7&&n.v3.premium.activeProgramId){const active=n.v3.premium.programLibrary?.find(p=>p.id===n.v3.premium.activeProgramId);if(active)active.weeklyGoal=patch.profile.goalSessions;}return validate(n);}
 export function favorite(db,exerciseId){const n=evolve(db),a=n.v3.premium.favorites;n.v3.premium.favorites=a.includes(exerciseId)?a.filter(x=>x!==exerciseId):[...a,exerciseId];return n;}
 export function customExercise(db,data){const n=evolve(db);const ex={...clone(byId(data.type==='smart'?'sw-row':data.type==='body'?'bw-pushup':'gym-bench')),...clone(data),id:data.id||id('custom'),name:String(data.name||'').trim()};E.checkDefinition(ex);check(ex.name,'Donne un nom à cet exercice.');const i=n.v3.premium.customExercises.findIndex(x=>x.id===ex.id);if(i<0)n.v3.premium.customExercises.push(ex);else n.v3.premium.customExercises[i]=ex;return n;}
-export function catalog(db){return E.catalog(db);}
+export function catalog(db){
+ const list=E.catalog(db),{active,history}=E.state(db);
+ // Historic records need a resolvable definition; the normal generator still uses E.catalog.
+ const sessions=[active,...history,...(db.v3?.premium?.abandoned||[])].filter(Boolean);
+ const used=new Set(sessions.flatMap(session=>session.entries.map(e=>e.prescription.definition.id)));
+ return [...list,...[S.GLASS_FLY,...S.VARIANTS].filter(ex=>used.has(ex.id)&&!list.some(e=>e.id===ex.id))];
+}
+export function glassSettings(db){
+ const raw=db.v3?.premium?.glassSettings||{};
+ return {plan:Object.hasOwn(S.PLANS,raw.plan)?raw.plan:'3',techniques:raw.techniques!==false};
+}
+export function setGlassSettings(db,patch){
+ const n=evolve(db),prev=glassSettings(db),next={...prev,...patch};
+ check(Object.hasOwn(S.PLANS,next.plan)&&typeof next.techniques==='boolean','Réglage Charles Glass invalide.');
+ n.v3.premium.glassSettings=next;
+ return validate(n);
+}
+export function glassHistory(db,plan){
+ return E.state(db).history.filter(h=>h.glassInfo?.plan===plan&&h.entries.some(e=>e.rows.some(r=>r.done))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+}
+export function nextGlassDay(db,plan){
+ const length=S.PLANS[plan]?.days.length||1,last=glassHistory(db,plan)[0],day=Number(last?.glassInfo?.day);
+ return Number.isInteger(day)&&day>=0&&day<length?(day+1)%length:0;
+}
+export function startGlass(db,plan,day,now=Date.now()){
+ check(!E.state(db).active,'Termine ou abandonne la séance en cours avant de démarrer.');
+ const record=S.getSession(plan,day);
+ check(record,'Séance Charles Glass inconnue.');
+ const origin=E.state(db),originalProgram=db.v3?.premium?.activeProgramId||null;
+ check(record.ex.every(p=>E.available(p.definition,origin.inventory)),'Déclare ton accès à une salle dans Mon matériel.');
+ // Reuses the ordinary validated custom-session engine, but no ordinary cycle is advanced.
+ const prepared=E.evolve(db);
+ prepared.v3.slot=Math.min(origin.slot,E.trainingDays(db,'gym').length-1);
+ const n=customStart(prepared,'gym','Charles Glass · '+record.name,record.ex,now),session=n.v3.active;
+ n.v3.mode=origin.mode;n.v3.slot=origin.slot;
+ session.programId='special-glass-'+plan;
+ session.programName=plan==='target'?'Charles Glass · séances ciblées':'Charles Glass · '+S.PLANS[plan].name;
+ session.dayId='glass-'+plan+'-'+day;
+ session.cycleLength=plan==='target'?1:S.PLANS[plan].days.length;
+ session.day=plan==='target'?0:Number(day);
+ session.glassInfo={plan,day:String(day),originMode:origin.mode,originSlot:origin.slot,originalProgram};
+ for(const entry of session.entries){entry.settings.tempo=entry.prescription.tempo;entry.settings.range=entry.prescription.range;}
+ if(record.drop&&glassSettings(db).techniques&&T.plannedTechniqueAvailable(origin.history,now)){
+   session.techniquePlan={kind:'drop',exerciseIds:[record.drop]};
+ }
+ return validate(n);
+}
+function restoreGlassOrigin(n,session){
+ const info=session.glassInfo;
+ if(info&&(n.v3.premium?.activeProgramId||null)===info.originalProgram&&Object.hasOwn(MODES,info.originMode)){
+   n.v3.mode=info.originMode;
+   if(Number.isInteger(info.originSlot))n.v3.slot=Math.max(0,Math.min(info.originSlot,E.trainingDays(n).length-1));
+ }
+ return n;
+}
 export function programs(db){const p=preferences(db);return p.programLibrary||Object.entries(E.state(db).programs).map(([mode,days])=>({id:'base-'+mode,name:'Programme '+MODES[mode],mode,orientation:'personnel',days:clone(days).map((d,i)=>({...d,id:d.id||'day-'+mode+'-'+i}))}));}
 function library(n){const source=programs(n);n.v3.premium.programLibrary=clone(source.length?source:programs({...n,v3:{...n.v3,premium:{...n.v3.premium,programLibrary:null}}}));return n.v3.premium.programLibrary;}
 export function activeProgram(db){return programs(db).find(p=>p.id===E.trainingId(db)&&!p.archivedAt&&!p.deletedAt)||programs(db).find(p=>!p.archivedAt&&!p.deletedAt);}
@@ -25,14 +81,38 @@ export function programAction(db,programId,action,now=Date.now()){const n=evolve
 export const ORIENTATIONS={mass:'Prise de masse',force:'Force',recomposition:'Recomposition corporelle',hypertrophy:'Hypertrophie',cut:'Sèche et maintien musculaire',fitness:'Remise en forme'};
 export function template(db,mode,orientation,name){check(Object.hasOwn(MODES,mode)&&Object.hasOwn(ORIENTATIONS,orientation));const days=clone(E.state(db).programs[mode]),config={goal:orientation,level:'intermediate',frequency:3,structure:'free'};for(const [i,day]of days.entries())for(const p of day.ex)Object.assign(p,O.prescription(config,p.definition,i));return {id:id('program'),name:name||ORIENTATIONS[orientation]+' · '+MODES[mode],mode,orientation,days};}
 export function start(db,mode=E.state(db).mode,day=E.state(db).slot,now=Date.now()){if(E.state(db).active)return resume(db,now);const planned=E.compatibleProgram(db,mode,day);check(!planned.unavailable.length,'Aucune alternative pertinente pour : '+planned.unavailable.join(', ')+'. Adapte le matériel ou le programme.');let n=E.start(db,mode,day,now);n.v3.active.environment=mode==='gym'?'gym':'home';if(mode==='hybrid')for(let i=0;i<n.v3.active.entries.length;i++){const e=n.v3.active.entries[i];if(e.prescription.definition.type==='gym'){const ex=alternatives(n,e.prescription.definition)[0];check(ex,'Choisis une alternative à domicile dans ton programme hybride.');const p={...e.prescription,definition:clone(ex),load:ex.type==='body'?0:'',min:ex.unit==='seconds'?20:10,max:ex.unit==='seconds'?30:15};n.v3.active.entries[i]=E.createEntry(n,p);}}n.v3.active.focusEntryId=n.v3.active.entries[0].id;n.v3.active.status='running';n.v3.active.pausedMs=0;return n;}
-export function customStart(db,mode,name,prescriptions,now=Date.now()){check(!E.state(db).active,'Termine, interromps ou abandonne la séance en cours.');check(str(name,119)&&name.trim()&&Array.isArray(prescriptions)&&prescriptions.length>=1&&prescriptions.length<=20,'Une séance personnalisée doit contenir au moins un exercice.');check(prescriptions.every(p=>E.compatibleType(p.definition,mode)),'Les exercices doivent correspondre à la méthode choisie.');check(prescriptions.every(p=>E.available(p.definition,E.state(db).inventory)),'Certains exercices nécessitent du matériel non déclaré.');const n=start(db,mode,E.state(db).slot,now);n.v3.active.name=name.trim();n.v3.active.entries=prescriptions.map(p=>E.createEntry(n,p));n.v3.active.plannedSession=false;n.v3.active.legacyDraft=false;n.v3.active.focusEntryId=n.v3.active.entries[0].id;return n;}
+export function customStart(db,mode,name,prescriptions,now=Date.now()){check(!E.state(db).active,'Termine, interromps ou abandonne la séance en cours.');check(str(name,119)&&name.trim()&&Array.isArray(prescriptions)&&prescriptions.length>=1&&prescriptions.length<=20,'Une séance personnalisée doit contenir au moins un exercice.');check(prescriptions.every(p=>E.compatibleType(p.definition,mode)),'Les exercices doivent correspondre à la méthode choisie.');check(prescriptions.every(p=>E.available(p.definition,E.state(db).inventory)),'Certains exercices nécessitent du matériel non déclaré.');const n=E.start(db,mode,E.state(db).slot,now,{name:name.trim(),ex:prescriptions});
+ const session=n.v3.active;
+ session.environment=mode==='gym'?'gym':'home';
+ session.status='running';
+ session.pausedMs=0;
+ return n;}
 export function addExercise(db,prescription){const n=E.evolve(db),s=n.v3.active;check(s&&s.entries.length<100,'Démarre une séance avant d’ajouter un mouvement.');if((s.environment||(s.mode==='gym'?'gym':'home'))==='home')check(prescription.definition.type!=='gym','Cette méthode à la maison combine SmartWorkout et poids du corps.');else check(E.compatibleType(prescription.definition,'gym'),'Exercice incompatible avec le lieu.');check(E.available(prescription.definition,n.v3.inventory),'Matériel indisponible.');s.entries.push(E.createEntry(n,prescription));s.focusEntryId=s.entries.at(-1).id;s.mode=new Set(s.entries.map(e=>e.prescription.definition.type)).size>1?'hybrid':s.entries[0].prescription.definition.type;return n;}
 export function addSet(db,index){const n=E.evolve(db),e=n.v3.active?.entries[index];check(e&&!e.closed&&e.rows.length<10,'Maximum 10 séries ; un exercice remplacé reste archivé.');const last=e.rows.at(-1);e.rows.push({value:e.prescription.min,load:last?.load??e.prescription.load,done:false,rir:'',tempo:e.settings.tempo,range:e.settings.range});e.prescription.sets=e.rows.length;return n;}
-export function removeSet(db,index,row,now=Date.now()){const n=E.evolve(db),e=n.v3.active?.entries[index];check(e&&!e.closed&&e.rows.length>1&&e.rows[row],'Garde au moins une série.');e.removedRows||=[];e.removedRows.push({row:clone(e.rows[row]),at:new Date(now).toISOString(),index:row});e.rows.splice(row,1);e.prescription.sets=e.rows.length;return n;}
+export function removeSet(db,index,row,now=Date.now()){const n=E.evolve(db),e=n.v3.active?.entries[index];check(e&&!e.closed&&e.rows.length>1&&e.rows[row],'Garde au moins une série.');check(!e.rows[row].techniqueGroup,'Annule d’abord le triple set depuis son premier exercice.');e.removedRows||=[];e.removedRows.push({row:clone(e.rows[row]),at:new Date(now).toISOString(),index:row});e.rows.splice(row,1);e.prescription.sets=e.rows.length;return n;}
 export function reorder(db,index,delta){const n=E.evolve(db),s=n.v3.active;check(s&&s.entries[index],'Exercice introuvable.');const to=index+delta;check(to>=0&&to<s.entries.length,'Position inchangée.');const [entry]=s.entries.splice(index,1);s.entries.splice(to,0,entry);s.focusEntryId=entry.id;return n;}
-export function removeExercise(db,index,now=Date.now()){const n=E.evolve(db),s=n.v3.active;check(s&&s.entries.length>1&&s.entries[index],'Garde au moins un exercice.');s.removedEntries||=[];s.removedEntries.push({...clone(s.entries[index]),removedAt:new Date(now).toISOString()});s.entries.splice(index,1);s.focusEntryId=s.entries[Math.min(index,s.entries.length-1)].id;return n;}
+export function removeExercise(db,index,now=Date.now()){const n=E.evolve(db),s=n.v3.active;check(s&&s.entries.length>1&&s.entries[index],'Garde au moins un exercice.');check(!s.entries[index].rows.some(row=>row.techniqueGroup),'Annule d’abord le triple set depuis son premier exercice.');s.removedEntries||=[];s.removedEntries.push({...clone(s.entries[index]),removedAt:new Date(now).toISOString()});s.entries.splice(index,1);s.focusEntryId=s.entries[Math.min(index,s.entries.length-1)].id;return n;}
 export function record(db,index,row,patch,now=Date.now()){const n=E.completeSet(db,index,row,patch,now);if(patch.done===true&&!db.v3.active.entries[index].rows[row].done)n.v3.active.entries[index].settings.rir='';if(n.v3.timer&&n.v3.timer.end!==db.v3?.timer?.end)n.v3.timer={...n.v3.timer,totalMs:n.v3.active.entries[index].prescription.rest*1000,paused:false};return n;}
-export function correctRow(db,index,rowIndex,patch,now=Date.now()){const n=E.evolve(db),e=n.v3.active?.entries[index],r=e?.rows[rowIndex];check(r&&!e.closed,'Série non modifiable.');r.corrections||=[];r.corrections.push({previous:{value:r.value,load:r.load,rir:r.rir,tempo:r.tempo,range:r.range,resistance:clone(r.resistance||null)},at:new Date(now).toISOString()});const oldTimer=clone(n.v3.timer);const result=E.completeSet(n,index,rowIndex,patch,now);result.v3.timer=oldTimer;return result;}
+export function skipPainfulExercise(db,index){
+ const next=E.evolve(db),session=next.v3.active,entry=session?.entries[index];
+ check(entry&&!entry.closed&&entry.rows.some(row=>!row.done),'Cet exercice est déjà terminé.');
+ entry.closed=true;entry.skippedForPain=true;
+ session.dismissedTechnique=true;
+ return next;
+}
+export function dismissTechnique(db){
+ const next=E.evolve(db);check(next.v3.active,'Démarre une séance.');
+ next.v3.active.dismissedTechnique=true;
+ return next;
+}
+export function recordTechnique(db,index,row,kind,base,steps,now=Date.now(),withPlan=false){
+ const next=E.recordTechnique(db,index,row,kind,base,steps,now,withPlan);
+ const entry=next.v3.active.entries[index];
+ entry.settings.rir='';
+ next.v3.timer={...next.v3.timer,totalMs:entry.prescription.rest*1000,paused:false};
+ return next;
+}
+export function correctRow(db,index,rowIndex,patch,now=Date.now()){const n=E.evolve(db),e=n.v3.active?.entries[index],r=e?.rows[rowIndex];check(r&&!e.closed,'Série non modifiable.');check(!r.techniqueGroup,'Annule le triple set depuis son premier exercice pour corriger ses passages.');r.corrections||=[];r.corrections.push({previous:{value:r.value,load:r.load,rir:r.rir,tempo:r.tempo,range:r.range,resistance:clone(r.resistance||null)},at:new Date(now).toISOString()});const oldTimer=clone(n.v3.timer);const result=E.completeSet(n,index,rowIndex,patch,now);result.v3.timer=oldTimer;return result;}
 export function correctResistance(db,index,rowIndex,settings,now=Date.now()){const original=E.state(db).active?.entries[index]?.rows[rowIndex];check(original?.done,'Choisis une série déjà validée.');let n=E.updateSettings(db,index,settings);n.v3.active.entries[index].rows[rowIndex].done=false;n=E.completeSet(n,index,rowIndex,{done:true},now);const resistance=clone(n.v3.active.entries[index].rows[rowIndex].resistance);n=correctRow(db,index,rowIndex,{},now);n.v3.active.entries[index].rows[rowIndex].resistance=resistance;return n;}
 export function environment(db){const s=E.state(db).active;return s?.environment||(s?.mode==='gym'?'gym':s?'home':E.state(db).mode==='gym'?'gym':'home');}
 export function alternatives(db,ex){return E.alternatives(db,ex).filter(x=>E.compatibleType(x,environment(db)==='gym'?'gym':E.state(db).active?.mode==='body'?'body':E.state(db).active?.mode==='smart'?'smart':'hybrid'));}
@@ -42,8 +122,8 @@ export function timer(db,action,now=Date.now()){const n=E.evolve(db),status=time
 export function suspend(db,now=Date.now()){let n=E.evolve(db);const s=n.v3.active;check(s,'Aucune séance en cours.');if(s.status!=='paused'){s.status='paused';s.pausedAt=now;s.resumeTimer=Boolean(n.v3.timer&&!n.v3.timer.paused);if(s.resumeTimer)n=timer(n,'pause',now);}return n;}
 export function resume(db,now=Date.now()){let n=E.evolve(db);const s=n.v3.active;check(s,'Aucune séance à reprendre.');if(s.status==='paused'){s.pausedMs=(s.pausedMs||0)+Math.max(0,now-s.pausedAt);s.status='running';delete s.pausedAt;if(s.resumeTimer&&n.v3.timer)n=timer(n,'resume',now);}return n;}
 export function duration(session,now=Date.now()){if(Number.isFinite(session.durationMs))return session.durationMs;return Math.max(0,now-Date.parse(session.startedAt)-(session.pausedMs||0)-(session.status==='paused'?Math.max(0,now-session.pausedAt):0));}
-export function finish(db,now=Date.now()){const s=E.state(db).active;check(s,'Aucune séance à terminer.');const elapsed=duration(s,now),next=E.finish(db,now);next.v3.history[0].durationMs=elapsed;next.v3.history[0].status='finished';return next;}
-export function abandon(db,now=Date.now()){const n=evolve(db),s=n.v3.active;check(s,'Aucune séance en cours.');const origin=s.programId||n.v3.premium.pendingLegacyProgramId||E.trainingId(db),originDays=programs(db).find(p=>p.id===origin)?.days;n.v3.premium.abandoned.unshift({...clone(s),programId:origin,cycleLength:s.cycleLength||originDays?.length||3,date:new Date(now).toISOString(),status:'abandoned',durationMs:duration(s,now),savedTimer:clone(n.v3.timer)});n.v3.active=null;n.v3.timer=null;return n;}
+export function finish(db,now=Date.now()){const s=E.state(db).active;check(s,'Aucune séance à terminer.');const elapsed=duration(s,now),next=E.finish(db,now);next.v3.history[0].durationMs=elapsed;next.v3.history[0].status='finished';return restoreGlassOrigin(next,s);}
+export function abandon(db,now=Date.now()){const n=evolve(db),s=n.v3.active;check(s,'Aucune séance en cours.');const origin=s.programId||n.v3.premium.pendingLegacyProgramId||E.trainingId(db),originDays=programs(db).find(p=>p.id===origin)?.days;n.v3.premium.abandoned.unshift({...clone(s),programId:origin,cycleLength:s.cycleLength||originDays?.length||3,date:new Date(now).toISOString(),status:'abandoned',durationMs:duration(s,now),savedTimer:clone(n.v3.timer)});n.v3.active=null;n.v3.timer=null;return restoreGlassOrigin(n,s);}
 export function restoreAbandoned(db,sessionId,now=Date.now()){const n=evolve(db);check(!n.v3.active,'Une séance est déjà en cours.');const list=n.v3.premium.abandoned,i=list.findIndex(s=>s.id===sessionId);check(i>=0,'Séance introuvable.');const s=list.splice(i,1)[0];n.v3.active={...s,programId:s.programId||'legacy-'+s.mode,cycleLength:s.cycleLength||3,status:'paused',pausedMs:0,startedAt:new Date(now-s.durationMs).toISOString(),pausedAt:now,resumeTimer:Boolean(s.savedTimer&&!s.savedTimer.paused)};delete n.v3.active.date;delete n.v3.active.durationMs;n.v3.timer=s.savedTimer?{...s.savedTimer,paused:true,remainingMs:s.savedTimer.paused?s.savedTimer.remainingMs:Math.max(0,s.savedTimer.end-Date.parse(s.date))}:null;return n;}
 export function historyIn(db,days=28,now=Date.now(),offset=0){const end=now-offset*days*86400000,start=end-days*86400000;return E.allHistory(db).filter(h=>Date.parse(h.date)>start&&Date.parse(h.date)<=end);}
 export function metric(db,days=28,now=Date.now(),offset=0){const sessions=historyIn(db,days,now,offset),volume={},types={gym:0,smart:0,body:0};let sets=0,exercises=0,gymKg=0,control=0;for(const s of sessions)for(const e of s.entries){const rows=e.rows.filter(r=>r.done);if(!rows.length)continue;sets+=rows.length;exercises++;types[e.prescription.definition.type]+=rows.length;const ex=e.prescription.definition;if(ex.pattern==='extension'){control+=rows.length;continue;}for(const muscle of new Set(ex.muscles))volume[muscle]=(volume[muscle]||0)+rows.length;if(ex.type==='gym')gymKg+=rows.reduce((n,r)=>n+(+r.load||0)*r.value,0);}return {sessions:sessions.length,sets,exercises,volume,types,gymKg,control,list:sessions};}

@@ -1,8 +1,15 @@
-# Mon Entraînement — V3.2.1 stable
+# Mon Entraînement — V3.2.2
 
-Application PWA mobile, sans compte ni synchronisation. L'adresse principale reste https://vybz-974.github.io/mon-entrainement/ . Version 3.2.1 du 29 novembre 2026.
+Application PWA mobile, sans compte ni synchronisation. L'adresse principale reste https://vybz-974.github.io/mon-entrainement/ . Version 3.2.2 — 22 décembre 2026.
 
 Cette livraison conserve les quatre modes, la direction artistique, les 63 illustrations, les programmes personnalisables de 1 à 7 séances, les historiques, pesées, favoris, bilans et sauvegardes. Le correctif V3.2.1 distingue les orientations force et remise en forme, explique les bases communes des objectifs musculaires et demande un aperçu validé avant adaptation d’un programme existant. Les quatre réinitialisations disposent d’un périmètre précis, d’un export proposé et de deux confirmations pour l’effacement complet. L’échelle RIR facultative reste conservée.
+
+## Nouveautés V3.2.2
+
+- Espace spécialisé Charles Glass, inspiré de démonstrations publiques, sans affiliation officielle : 3 cycles indépendants, 6 séances ciblées, 18 variantes et 8 sources.
+- Historique de charges distinct pour les variantes, cycle principal et données existantes conservés.
+- Dégressives et triple sets, avec propositions facultatives et suivi de chaque passage.
+- Gestion de la douleur : arrêt du mouvement, alternatives classiques et repères de rééquilibrage de l’épaule, sans diagnostic ni promesse thérapeutique.
 
 ## Construire et tester
 
@@ -16,7 +23,7 @@ node tools/build.mjs --standalone dist-standalone
 npm test
 ```
 
-La suite comprend 174 tests, dont les contrôles du RIR, des objectifs et des réinitialisations, ainsi que les régressions de migration, restauration, cycles, archivage, matériel et cache. Les essais physiques sur iPhone, Safari, sélecteurs de fichiers, son et vibrations ne sont pas simulés par ces tests.
+La suite comprend 190 tests, dont les contrôles du RIR, des objectifs et des réinitialisations, ainsi que les régressions de migration, restauration, cycles, archivage, matériel et cache. Les essais physiques sur iPhone, Safari, sélecteurs de fichiers, son et vibrations ne sont pas simulés par ces tests.
 
 Le contenu de `dist-release` constitue le paquet Pages. Les fichiers racine index.html, sw.js, manifest, icônes et assets sont sa copie prête à servir, conservée pour la publication du dépôt existant depuis main à la racine. Le workflow manuel permet aussi un déploiement par GitHub Actions si Pages utilise cette source. Ne pas changer la source de Pages sans nécessité.
 

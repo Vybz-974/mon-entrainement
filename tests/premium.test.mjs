@@ -37,3 +37,227 @@ test('summary shows actual counts and does not invent a record on first exposure
 test('custom exercise and favourites survive complete backup restoration',()=>{let d=P.customExercise(fresh(),{name:'Pompes personnalisées',type:'body',pattern:'push'});const id=d.v3.premium.customExercises[0].id;d=P.favorite(d,id);const restored=P.validate(JSON.parse(JSON.stringify(d)));assert.ok(E.catalog(restored).some(e=>e.id===id));assert.deepEqual(P.preferences(restored).favorites,[id]);});
 test('all premium screens render empty and populated state without fake performance',()=>{for(const d of [fresh(),validated(),P.finish(validated(),T+60000)]){const c={db:d,selected:0,view:'home',movementTab:'movement',detailTab:'movement',period:28,muscle:'',programTab:'mine',template:'mass',libraryType:'all',libraryMuscle:'all',librarySearch:'',exerciseId:'bw-pushup',summaryId:d.v3?.history[0]?.id,programRow:()=>'<div>Exercice</div>',legacy:{inventory:()=>'<form id="inventory-form"></form>',data:()=>'',program:()=>'',history:()=>''}};for(const v of ['home','home-method','prep','session','rest','summary','stats','muscles','profile','appearance','profile-edit','settings','programs','program-create','library','detail','custom-exercise','body','exercise-progress','records','abandoned','custom','inventory','data','program','history'])assert.equal(typeof V.screen(v,{...c,view:v}),'string');}assert.doesNotMatch(V.profile({db:fresh()}),/Mathieu|75 kg|70,0/);});
 test('every local media reference is packaged and precached, with stable install identity',async()=>{const files=await readdir(new URL('../assets/',import.meta.url)),html=await readFile(new URL('../dist-release/index.html',import.meta.url),'utf8'),sw=await readFile(new URL('../dist-release/sw.js',import.meta.url),'utf8');for(const m of html.matchAll(/assets\/([a-z0-9-]+\.webp)/g)){assert.ok(files.includes(m[1]));assert.ok(sw.includes('assets/'+m[1]));}assert.ok(files.includes('v31'));assert.equal(await readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'),await readFile(new URL('../dist-release/manifest.webmanifest',import.meta.url),'utf8'));});
+
+test('drop sets keep each reduction, reject an increasing load and start one rest',()=>{
+ const db=P.start(fresh(),'gym',0,T),base={load:60,value:10},administeredAt=T+12000;
+ assert.throws(()=>P.recordTechnique(db,0,0,'drop',base,[{load:60,value:8}],administeredAt),/Baisse la charge/);
+ assert.equal(db.v3.timer,null);
+ const next=P.recordTechnique(db,0,0,'drop',base,[{load:45,value:8},{load:30,value:7}],administeredAt);
+ assert.equal(E.countSession(next.v3.active).done,1);
+ assert.equal(P.timerState(next,administeredAt).seconds,db.v3.active.entries[0].prescription.rest);
+ const saved=P.finish(next,T+60000);
+ const row=P.validate(JSON.parse(JSON.stringify(saved))).v3.history[0].entries[0].rows[0];
+ assert.deepEqual(row.technique.steps.map(step=>[step.load,step.value]),[[45,8],[30,7]]);
+ assert.match(V.techniqueDetails(row),/Série dégressive/);
+ assert.equal(E.previous(saved,db.v3.active.entries[0].prescription.definition).rows.length,1);
+});
+
+test('triple sets require distinct available movements and archive names independently of the rest of the session',()=>{
+ const db=P.start(fresh(),'gym',0,T),entries=db.v3.active.entries;
+ const steps=entries.slice(1,3).map(entry=>({entryId:entry.id,load:20,value:10}));
+ const base={load:60,value:10};
+ assert.throws(()=>P.recordTechnique(db,0,0,'triple',base,[steps[0],steps[0]],T+12000),/trois exercices distincts/);
+ const next=P.recordTechnique(db,0,0,'triple',base,steps,T+12000);
+ assert.equal(E.countSession(next.v3.active).done,1);
+ const archived=P.finish(next,T+60000).v3.history[0].entries[0].rows[0];
+ assert.deepEqual(archived.technique.steps.map(step=>step.definition.name),entries.slice(1,3).map(entry=>entry.prescription.definition.name));
+ assert.match(V.techniqueDetails(archived),/Triple set/);
+});
+
+test('SmartWorkout reductions use the verified base setup and store the actual bands',()=>{
+ let db=P.start(fresh(),'smart',0,T);
+ const entry=db.v3.active.entries[0],ids=db.v3.inventory.bands.slice(0,2).map(b=>b.id);
+ const base={load:'',value:10},steps=[{value:8,load:'',bandIds:[ids[0]]}];
+ db=E.updateSettings(db,0,{bandIds:ids});
+ assert.throws(()=>P.recordTechnique(db,0,0,'drop',base,steps,T+12000),/Vérifie le montage/);
+ db=E.updateSettings(db,0,{setup:{...entry.settings.setup,approved:true,limit:70}});
+ const next=P.recordTechnique(db,0,0,'drop',base,steps,T+12000);
+ const row=P.validate(next).v3.active.entries[0].rows[0];
+ assert.deepEqual(row.technique.steps[0].resistance.bands.map(b=>b.id),[ids[0]]);
+ assert.ok(row.technique.steps[0].resistance.nominal<row.resistance.nominal);
+});
+
+function accessoryCycle(techniqueMode='triple',level='intermediate',orientation='hypertrophy'){
+ const ex=['gym-curl','gym-triceps','gym-lateral'].map(id=>prescription(id));
+ return {id:'technique-cycle',name:'Accessoires',mode:'gym',orientation,level,techniqueMode,days:[{name:'Bras et épaules',ex}]};
+}
+function activateCycle(program=accessoryCycle()){
+ return P.activate(P.saveProgram(fresh(),program),program.id);
+}
+test('a planned triple uses three existing series and can be reverted as one block',()=>{
+ const db=P.start(activateCycle(),'gym',0,T),ids=db.v3.active.entries.map(e=>e.id);
+ assert.deepEqual(db.v3.active.techniquePlan.exerciseIds,['gym-curl','gym-triceps','gym-lateral']);
+ const steps=ids.slice(1).map(entryId=>({entryId,load:10,value:10}));
+ const next=P.recordTechnique(db,0,0,'triple',{value:12,load:12},steps,T+1000,true);
+ P.validate(next);
+ assert.equal(E.countSession(next.v3.active).done,3);
+ assert.equal(E.countSession(next.v3.active).total,9);
+ assert.equal(P.timerState(next,T+1000).seconds,90);
+ assert.throws(()=>P.record(next,1,0,{done:false}),/premier exercice/);
+ const restored=P.record(next,0,0,{done:false});
+ assert.equal(E.countSession(restored.v3.active).done,0);
+ assert.ok(restored.v3.active.entries.every(e=>!e.rows[0].techniqueGroup));
+ const completed=P.finish(next,T+60000);
+ assert.equal(P.start(completed,'gym',0,T+86400000).v3.active.techniquePlan,undefined);
+ assert.ok(P.start(completed,'gym',0,T+8*86400000).v3.active.techniquePlan);
+});
+
+test('planned drop replaces the final set, and novice and strength cycles remain classical',()=>{
+ const db=P.start(activateCycle(accessoryCycle('auto')),'gym',0,T);
+ assert.deepEqual(db.v3.active.techniquePlan.exerciseIds,['gym-curl']);
+ assert.throws(()=>P.recordTechnique(db,0,0,'drop',{load:20,value:10},[{value:8,load:16}],T+1000,true),/plus disponible/);
+ const next=P.recordTechnique(db,0,2,'drop',{load:20,value:10},[{value:8,load:16}],T+1000,true);
+ assert.equal(E.countSession(next.v3.active).done,1);
+ for(const [level,goal] of [['novice','hypertrophy'],['advanced','force']]){
+  assert.equal(P.start(activateCycle(accessoryCycle('auto',level,goal)),'gym',0,T).v3.active.techniquePlan,undefined);
+ }
+});
+
+test('skipping a painful exercise preserves the work done and removes the planned block',()=>{
+ const db=P.start(activateCycle(accessoryCycle('drop')),'gym',0,T);
+ const complete=P.record(db,0,0,{value:10,load:12,done:true},T+1000);
+ const skipped=P.skipPainfulExercise(complete,0);
+ assert.equal(skipped.v3.active.entries[0].skippedForPain,true);
+ assert.equal(skipped.v3.active.dismissedTechnique,true);
+ assert.equal(E.countSession(skipped.v3.active).done,1);
+ assert.equal(E.countSession(skipped.v3.active).total,7);
+ assert.deepEqual(skipped.v3.active.entries[0].rows[0],complete.v3.active.entries[0].rows[0]);
+ assert.deepEqual(E.trainingDays(skipped),E.trainingDays(db));
+});
+
+test('declining a planned block leaves manual techniques available',()=>{
+ const db=P.dismissTechnique(P.start(activateCycle(),'gym',0,T)),ids=db.v3.active.entries.map(e=>e.id);
+ const next=P.recordTechnique(db,0,0,'triple',{value:12,load:12},ids.slice(1).map(entryId=>({entryId,load:10,value:10})),T+1000);
+ assert.equal(E.countSession(next.v3.active).done,1);
+ assert.equal(next.v3.active.entries[0].rows[0].technique.planned,undefined);
+});
+
+test('the Full Body generator can plan a triple with an existing short core hold',async()=>{
+ const G=await import('../src/programmer.mjs');
+ const T=await import('../src/techniques.mjs');
+ const program=G.generate(fresh(),{techniqueMode:'triple'});
+ const plan=T.cycleTechnique(program);
+ assert.equal(plan.kind,'triple');
+ const day=program.days[plan.dayIndex];
+ assert.ok(day.ex.some(row=>plan.exerciseIds.includes(row.definition.id)&&row.definition.unit==='seconds'));
+});
+
+test('auto is proposed for eligible existing cycles and alternates to the next feasible format',async()=>{
+ const techniques=await import('../src/techniques.mjs');
+ const program=accessoryCycle();
+ delete program.techniqueMode;
+ const db=P.start(activateCycle(program),'gym',0,T);
+ const session=db.v3.active;
+ assert.equal(session.techniquePlan.kind,'drop');
+ const withDrop=P.recordTechnique(db,0,2,'drop',{load:20,value:10},[{value:8,load:16}],T+1000,true);
+ const finished=P.finish(withDrop,T+60000);
+ assert.equal(P.start(finished,'gym',0,T+86400000).v3.active.techniquePlan,undefined);
+ assert.equal(P.start(finished,'gym',0,T+8*86400000).v3.active.techniquePlan.kind,'triple');
+ const noTrio={...program,days:[{...program.days[0],ex:program.days[0].ex.slice(0,2)}]};
+ assert.equal(techniques.cycleTechnique(noTrio,'triple').kind,'drop');
+ assert.equal(techniques.cycleTechnique({...program,techniqueMode:'off'}),null);
+});
+
+test('all Glass cycles and targeted sessions are valid, distinct and startable without affecting the ordinary catalogue',async()=>{
+ const S=await import('../src/special-workouts.mjs'), techniques=await import('../src/techniques.mjs');
+ assert.equal(S.VARIANTS.length,18);
+ assert.equal(new Set(S.VARIANTS.map(ex=>ex.id)).size,18);
+ for(const ex of S.VARIANTS){E.checkDefinition(ex);assert.ok(S.sourceFor(ex)?.url.startsWith('https://'));assert.ok(ex.glassContrast&&ex.glassAlternative);}
+ for(const [key,plan] of Object.entries(S.PLANS)){
+  assert.equal(plan.days.length,+key);
+  E.checkProgram(plan.days);
+  for(const [index,day] of plan.days.entries()){
+   const next=P.validate(P.startGlass(fresh(),key,String(index),T));
+   assert.equal(next.v3.active.plannedSession,false);
+   assert.equal(next.v3.active.glassInfo.day,String(index));
+   assert.ok(next.v3.active.entries.every(e=>e.prescription.definition.id.startsWith('cg-')));
+   if(day.drop)assert.ok(techniques.sessionTechnique(next.v3.active));
+  }
+ }
+ for(const [key,day] of Object.entries(S.TARGETS)){
+  const next=P.validate(P.startGlass(fresh(),'target',key,T));
+  assert.equal(next.v3.active.entries.length,day.ex.length);
+  assert.equal(next.v3.active.glassInfo.day,key);
+ }
+ assert.equal(E.catalog(fresh()).filter(ex=>ex.id.startsWith('cg-')).length,0);
+});
+test('Glass sessions do not advance or modify the main programme or change its environment',()=>{
+ const original=P.activate(P.evolve(fresh()),'base-smart',T);original.v3.slot=1;
+ const next=P.startGlass(original,'3','0',T);
+ assert.equal(next.v3.mode,'smart');
+ assert.equal(next.v3.active.environment,'gym');
+ const recorded=P.record(next,0,0,{load:8,value:12,done:true},T+1000);
+ const final=P.validate(P.finish(recorded,T+4000));
+ assert.equal(final.v3.history[0].glassInfo.plan,'3');
+ assert.equal(E.trainingId(final),E.trainingId(original));
+ assert.equal(final.v3.mode,'smart');
+ assert.equal(final.v3.slot,original.v3.slot);
+ assert.deepEqual(E.trainingDays(final),E.trainingDays(original));
+ assert.deepEqual(final.v3.inventory,original.v3.inventory);
+ assert.equal(P.nextGlassDay(final,'3'),1);
+ assert.equal(P.nextGlassDay(final,'4'),0);
+ assert.equal(P.catalog(final).some(ex=>ex.id==='cg-legpress'),true);
+ assert.equal(E.catalog(final).some(ex=>ex.id==='cg-legpress'),false);
+});
+test('Glass loads are independent from standard exercises and survive export / resume',()=>{
+ let db=P.start(fresh(),'gym',0,T);
+ db=P.finish(P.record(db,0,0,{load:82.5,value:5,done:true},T+1000),T+2000);
+ let next=P.startGlass(db,'target','chest',T+3000);
+ assert.equal(next.v3.active.entries[0].rows[0].load,'');
+ next=P.record(next,0,0,{load:45,value:10,done:true},T+4000);
+ next=P.validate(JSON.parse(JSON.stringify(next)));
+ next=P.finish(next,T+5000);
+ assert.equal(E.previous(next,byId('gym-bench')).rows[0].load,82.5);
+ assert.equal(P.startGlass(next,'target','chest',T+6000).v3.active.entries[0].rows[0].load,45);
+});
+test('Glass proposed drop is optional, recorded, rate-limited and separate from selected programme',async()=>{
+ const techniques=await import('../src/techniques.mjs');
+ let db=P.startGlass(fresh(),'target','biceps',T);
+ assert.equal(techniques.sessionTechnique(db.v3.active).kind,'drop');
+ assert.equal(techniques.sessionTechnique(P.dismissTechnique(db).v3.active),null);
+ assert.equal(P.startGlass(P.setGlassSettings(fresh(),{techniques:false}),'target','biceps',T).v3.active.techniquePlan,undefined);
+ db=P.recordTechnique(db,0,2,'drop',{value:12,load:10,rir:2},[{value:10,load:7}],T+1000,true);
+ db=P.validate(P.finish(db,T+2000));
+ assert.equal(P.nextGlassDay(db,'3'),0);
+ assert.equal(P.startGlass(db,'target','triceps',T+3000).v3.active.techniquePlan,undefined);
+ assert.ok(P.startGlass(db,'target','triceps',T+8*86400000).v3.active.techniquePlan);
+});
+test('Glass cycle choice, abandonment and restoration preserve the session and its provenance',()=>{
+ let db=P.setGlassSettings(fresh(),{plan:'5'});db=P.startGlass(db,'5','2',T);
+ const raw=JSON.stringify(db),s=storage({live:raw}),store=new P.Store(s,'live');
+ assert.equal(P.glassSettings(store.db).plan,'5');
+ db=P.abandon(store.db,T+1000);
+ assert.equal(P.nextGlassDay(db,'5'),0);
+ db=P.restoreAbandoned(db,db.v3.premium.abandoned[0].id,T+2000);
+ assert.equal(db.v3.active.glassInfo.day,'2');
+ db=P.finish(P.record(db,0,0,{load:8,value:12,done:true},T+3000),T+4000);
+ assert.equal(P.nextGlassDay(db,'5'),3);
+ P.validate(db);
+});
+test('Glass screens display independent navigation, documented variants and working entry points',async()=>{
+ const C=await import('../src/cycles-ui.mjs'),S=await import('../src/special-workouts.mjs');
+ const db=P.evolve(fresh());
+ assert.match(C.prep({db}),/data-view="special-workout"/);
+ for(const plan of ['3','4','5']){
+  const html=C.screen('special-workout',{db:P.setGlassSettings(db,{plan})});
+  assert.equal((html.match(/data-action="start-glass"/g)||[]).length,+plan);
+ }
+ const targets=C.screen('glass-targets',{db}),library=C.screen('glass-library',{db});
+ assert.equal((targets.match(/data-action="start-glass"/g)||[]).length,6);
+ assert.equal((library.match(/class="cg-variant glass"/g)||[]).length,18);
+ for(const source of Object.values(S.SOURCES))assert.ok(library.includes(source.url));
+ const sp=P.startGlass(db,'target','chest',T),session=V.session({db:sp,selected:0,movementTab:'advice'});
+ assert.ok(session.includes(S.SOURCES.chest.url));
+ assert.match(session,/Descente orientée/);
+});
+test('Glass cannot start with unavailable gym or another active session and old special fly remains readable',async()=>{
+ const {GLASS_FLY}=await import('../src/special-workouts.mjs');
+ let db=P.evolve(fresh());db.v3.inventory.equipment.gym=false;
+ assert.throws(()=>P.startGlass(db,'3','0',T),/salle/i);
+ assert.throws(()=>P.startGlass(P.start(fresh(),'gym',0,T),'3','0',T),/séance en cours/);
+ assert.throws(()=>P.startGlass(fresh(),'3','99',T),/inconnue/);
+ db=P.customStart(fresh(),'gym','Pectoraux · inspirée de Charles Glass',[{...prescription('gym-bench'),definition:GLASS_FLY}],T);
+ db=P.finish(P.record(db,0,0,{value:12,load:10,done:true},T+1000),T+2000);
+ assert.ok(P.catalog(db).some(ex=>ex.id===GLASS_FLY.id));
+ assert.equal(P.exerciseHistory(db,GLASS_FLY.id).length,1);
+});
