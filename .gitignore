@@ -8,3 +8,6 @@ work/v31-originals/
 
 dist-test/
 work-*.txt
+
+dist-commercial/
+dist-commercial-standalone/

@@ -54,3 +54,7 @@ Aucun programme existant n’est recalculé à l’ouverture. Un changement d’
 Réinitialisation : Profil → Préférences d’entraînement → Réinitialisation. Les actions partielles gardent l’historique, les records et les pesées. Les programmes d’origine sont ajoutés sans effacer ceux déjà enregistrés. L’effacement complet retire aussi les copies internes de ce jeu local après la seconde confirmation. Garder l’export externe proposé si un retour est souhaité. Les versions de test et les autres appareils restent séparés.
 
 Le repère de retour avant cette livraison est `v3.2.0` (commit b1afad0f49282ce62514ccf6699f78aec81c34e6). Le code antérieur ne peut pas récupérer des données volontairement effacées : seul un export personnel complet permet cette restauration.
+
+## Expérimentation V4 (branche commerciale)
+
+`npm run build:commercial` produit un aperçu isolé des formules Gratuit/Premium. Aucun achat ni blocage de fonctions n'est activé. La page Profil → Offres et Premium n'apparaît que dans l'aperçu V4. Voir [docs/V4-OFFRES-COMMERCIALES.md](docs/V4-OFFRES-COMMERCIALES.md) pour le périmètre, les étapes de validation et le futur modèle d'accès sécurisé.
