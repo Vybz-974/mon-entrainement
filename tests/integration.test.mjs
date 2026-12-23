@@ -83,8 +83,14 @@ test('commercial account navigation is isolated from local training storage and 
 test('cycle guidance is visible in the commercial wizard and updates with cycle length without changing local data',async()=>{
  const raw=JSON.stringify(fixture()),x=await boot('dist-commercial/index.html',{muscu_mathieu_v4_commercial_preview:raw});
  await x.listeners.click({target:{closest:()=>({dataset:{view:'program-create'}})}});
- assert.match(x.elements.get('main').innerHTML,/Cycle ou séances par semaine : quelle différence/);assert.match(x.elements.get('main').innerHTML,/Cycle : 3 séances/);
+ const wizard=x.elements.get('main').innerHTML;
+ assert.match(wizard,/Nombre de séances par cycle<select name="cycleLength" aria-describedby="cycle-selector-explanation">/);
+ assert.match(wizard,/<option value="1"[^>]*>1 séance<\/option>/);
+ assert.match(wizard,/<option value="4"[^>]*>4 séances<\/option>/);
+ assert.match(wizard,/Un cycle = un tour complet du programme/);assert.match(wizard,/Ordre des séances : 1 → 2 → 3 → 1…/);
+ assert.match(wizard,/<details class="cycle-guide education-library"\s*><summary>Cycle ou séances par semaine : quelle différence/);
+ assert.match(wizard,/Cycle : 3 séances/);
  const form=x.context.document.getElementById('generator-form');form.elements={cycleLength:{value:'5'},frequency:{value:'3'}};
  const target={name:'cycleLength',value:'5',dataset:{},closest:s=>s==='#generator-form'};x.listeners.input({target});
- const result=x.elements.get('cycle-education').innerHTML;assert.match(result,/Cycle : 5 séances/);assert.match(result,/Fréquence : 3 séances\/semaine/);assert.match(result,/Semaine 2/);assert.match(result,/S4/);assert.match(result,/S5/);assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
+ const result=x.elements.get('cycle-education').innerHTML;assert.match(result,/Ordre des séances : 1 → 2 → 3 → 4 → 5 → 1…/);assert.match(result,/Cycle : 5 séances/);assert.match(result,/Fréquence : 3 séances\/semaine/);assert.match(result,/Semaine 2/);assert.match(result,/S4/);assert.match(result,/S5/);assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
 });

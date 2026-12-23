@@ -50,3 +50,12 @@ test('cycle help shows chosen session, rotation and configurable review mileston
  assert.match(U.cycleGuide(7,1),/7 semaines de planning/);assert.match(U.reviewGuide(3,9),/Après 3 semaines/);assert.match(U.reviewGuide(3,9),/Après 9 semaines/);assert.match(U.review(d,T),/Combien de temps garder mon programme/);
  assert.equal(JSON.stringify(d),before);
 });
+
+test('the selector explains a cycle in one short visible paragraph for every cycle length',()=>{
+ for(let length=1;length<=7;length++){
+  const html=U.cycleSelectorHelp(length,3);assert.match(html,/Un cycle = un tour complet du programme/);assert.match(html,/sans durée fixe en semaines/);assert.doesNotMatch(html,/<details/);
+  if(length===1)assert.match(html,/Tu répètes la même séance/);
+  else assert.ok(html.includes(Array.from({length},(_,i)=>i+1).join(' → ')+' → 1…'));
+ }
+ assert.equal(U.cycleSelectorHelp(0,3),'');
+});

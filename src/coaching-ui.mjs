@@ -16,6 +16,12 @@ const example=s=>`<p class="subtle">Exemple de cycle, à adapter.</p><div class=
 export function structureHelp(key){const s=STRUCTURE_HELP[key]||STRUCTURE_HELP.fullbody;return `<article class="education-card"><strong>${esc(s.name)}</strong><p>${esc(s.description)}</p>${example(s)}<details><summary>Intérêt et contraintes</summary><p><strong>Intérêt :</strong> ${esc(s.benefit)}</p><p><strong>À prévoir :</strong> ${esc(s.constraint)}</p><p>${esc(s.frequency)} Ces exemples ne sont pas des obligations ; le cycle et l’objectif hebdomadaire peuvent différer.</p></details></article>`;}
 export function compareGoals(){return `<details class="education-library"><summary>Comparer les objectifs</summary>${Object.values(GOALS).map(g=>`<article><h3>${esc(g.name)}</h3><p>${esc(g.description)}</p><p class="subtle">${esc(g.detail)}</p></article>`).join('')}</details>`;}
 export function compareStructures(){return `<details class="education-library"><summary>Découvrir les huit structures</summary>${Object.entries(STRUCTURE_HELP).map(([id,s])=>`<details><summary>${esc(s.name)}</summary>${structureHelp(id)}</details>`).join('')}</details>`;}
+// Visible beside the selector; the longer explanation remains optional.
+export function cycleSelectorHelp(length,frequency){
+ const example=cycleExample(length,frequency);if(!example)return '';
+ const order=length===1?'Tu répètes la même séance.':`Ordre des séances : ${Array.from({length},(_,i)=>i+1).join(' → ')} → 1…`;
+ return `<p id="cycle-selector-explanation" class="subtle cycle-selector-explanation"><strong>Un cycle = un tour complet du programme.</strong> ${order} Il se répète à ton rythme, sans durée fixe en semaines.</p>`;
+}
 // Keep the explanation tied to the actual choices, not a fictional training calendar.
 export function cycleGuide(length,frequency,{expanded=false,position=null,title='Comprendre le cycle'}={}){
  const example=cycleExample(length,frequency);if(!example)return '<p class="subtle">Indique un nombre de séances valide pour voir la rotation.</p>';
