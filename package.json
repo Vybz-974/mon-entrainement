@@ -6,8 +6,14 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "build:release": "node tools/build.mjs --release",
-    "test": "node --test tests/engine.test.mjs tests/integration.test.mjs tests/premium.test.mjs tests/visuals.test.mjs tests/pwa.test.mjs tests/cycles.test.mjs tests/stabilisation.test.mjs tests/coaching.test.mjs tests/rir.test.mjs tests/objectives.test.mjs tests/reset.test.mjs tests/offers.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/integration.test.mjs tests/premium.test.mjs tests/visuals.test.mjs tests/pwa.test.mjs tests/cycles.test.mjs tests/stabilisation.test.mjs tests/coaching.test.mjs tests/rir.test.mjs tests/objectives.test.mjs tests/reset.test.mjs tests/offers.test.mjs tests/account.test.mjs",
     "start": "node tools/preview.mjs",
     "build:commercial": "node tools/build.mjs --commercial-preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4"
   }
 }

@@ -5,11 +5,11 @@ import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const fixture=()=>({drafts:{0:{'0_0':{kg:'90',reps:'6',done:true}}},history:[{date:'2026-11-25T12:00:00Z',day:1,rows:{'0_0':{kg:100,reps:8,done:true}}}],weights:[{date:'2026-11-25T12:00:00Z',kg:70.3}]});
-async function boot(path,initial={}){
+async function boot(path,initial={},runtime={}){
  const html=await readFile(new URL('../'+path,import.meta.url),'utf8'),raw=html.match(/<script>([\s\S]*?)<\/script>/)[1],storage=new Map(Object.entries(initial)),elements=new Map(),listeners={};
  const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',hidden:true,style:{setProperty(){}},classList:{toggle(){}},focus(){},close(){},showModal(){},addEventListener(){}});return elements.get(id);};
  const downloads=[];
- const context=vm.createContext({localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),key:i=>[...storage.keys()][i],get length(){return storage.size;}},document:{getElementById:element,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(key,fn)=>{listeners[key]=fn;},body:{classList:{toggle(){}}},createElement:()=>({click(){}})},window:{addEventListener(){},scrollTo(){}},navigator:{},location:{protocol:'file:'},Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:test';},revokeObjectURL(){}},structuredClone,Date,console,setInterval(){},setTimeout(){},clearTimeout(){}});
+ const context=vm.createContext({localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),key:i=>[...storage.keys()][i],get length(){return storage.size;}},document:{getElementById:element,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(key,fn)=>{listeners[key]=fn;},body:{classList:{toggle(){}}},createElement:()=>({click(){}})},window:{addEventListener(){},scrollTo(){}},navigator:{},location:{protocol:'file:'},Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:test';},revokeObjectURL(){}},structuredClone,Date,console,setInterval(){},setTimeout(){},clearTimeout(){},...runtime});
  vm.runInContext(raw,context);return {context,storage,elements,listeners,html,downloads};
 }
 test('both bundled variants are self-contained and preserve the installed manifest',async()=>{
@@ -63,4 +63,18 @@ test('actual commercial prototype opens and explores both offers without mutatin
  await x.listeners.click({target:{closest:()=>({dataset:{offerTier:'premium'}})}});assert.match(x.elements.get('main').innerHTML,/Explorer la formule Premium/);
  await x.listeners.click({target:{closest:()=>({dataset:{view:'special-workout'}})}});assert.match(x.elements.get('main').innerHTML,/Les angles font la différence/);assert.equal(x.storage.get('muscu_mathieu_v1'),raw);assert.equal(x.storage.size,1);
  const live=await boot('dist-release/index.html',{muscu_mathieu_v1:raw});await live.listeners.click({target:{closest:()=>({dataset:{view:'profile'}})}});assert.doesNotMatch(live.elements.get('main').innerHTML,/Offres et Premium/);
+});
+
+// The production Cloudflare hostname enables the optional account entry. The SDK
+// is injected here to test navigation without creating a real user or sending mail.
+test('commercial account navigation is isolated from local training storage and legacy release',async()=>{
+ const base=JSON.stringify(fixture()),auth={onAuthStateChange(){},async getSession(){return {data:{session:null}};}};
+ const runtime={location:{origin:'https://vybztraining.pages.dev',protocol:'https:',hash:'',search:''},MonTrainingSDK:{createClient(){return {auth};}}};
+ const x=await boot('dist-commercial/index.html',{muscu_mathieu_v4_commercial_preview:base},runtime);await new Promise(r=>setImmediate(r));
+ await x.listeners.click({target:{closest:()=>({dataset:{view:'profile'}})}});assert.match(x.elements.get('main').innerHTML,/Mon compte/);
+ await x.listeners.click({target:{closest:()=>({dataset:{view:'account'}})}});assert.match(x.elements.get('main').innerHTML,/Se connecter/);
+ await x.listeners.click({target:{closest:()=>({dataset:{accountMode:'signup'}})}});assert.match(x.elements.get('main').innerHTML,/Créer mon compte/);
+ await x.listeners.click({target:{closest:()=>({dataset:{accountMode:'login'}})}});assert.match(x.elements.get('main').innerHTML,/Se connecter/);
+ assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),base);assert.equal(x.storage.size,1);
+ const live=await boot('dist-release/index.html',{muscu_mathieu_v1:base},runtime);await live.listeners.click({target:{closest:()=>({dataset:{view:'profile'}})}});assert.doesNotMatch(live.elements.get('main').innerHTML,/Mon compte/);
 });

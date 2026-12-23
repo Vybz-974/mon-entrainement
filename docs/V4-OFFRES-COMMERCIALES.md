@@ -2,7 +2,7 @@
 
 ## Périmètre
 
-Ce prototype ajoute une page Profil → Offres et Premium à un aperçu isolé. Il conserve les fonctions V3.2.2 accessibles, expose une comparaison de deux offres et permet de parcourir les fonctionnalités existantes. Aucune inscription, aucune adresse e-mail ni carte bancaire n'est collectée. Le prix de 19,90 € est une hypothèse à valider, et non une offre de vente. Aucun paiement, abonnement ou faux achat n'est implémenté.
+Ce prototype ajoute une page Profil → Offres et Premium à un aperçu isolé. Il conserve les fonctions V3.2.2 accessibles, expose une comparaison de deux offres et permet de parcourir les fonctionnalités existantes. L’édition web de test dédiée inclut désormais un compte Supabase facultatif, décrit dans [V4-COMPTES.md](V4-COMPTES.md). Aucune carte bancaire n'est collectée. Le prix de 19,90 € est une hypothèse à valider, et non une offre de vente. Aucun paiement, abonnement ou faux achat n'est implémenté.
 
 - Gratuit : entraînement, historique, bibliothèque, programmes de base, sauvegarde/export, repères de sécurité et adaptation.
 - Premium envisagé : assistant avancé, cycles spécialisés, techniques d'intensification, personnalisation avancée. Tous ces outils restent accessibles dans le prototype. La répartition définitive n'est pas appliquée.
@@ -21,7 +21,7 @@ npm test
 
 Le paquet web se trouve dans `dist-commercial/`. Le fichier HTML autonome séparé se trouve dans `dist-commercial-standalone/Apercu-multimode.html`. L'aperçu utilise `muscu_mathieu_v4_commercial_preview`, une identité PWA et un cache propres. `--commercial-preview` refuse de se combiner avec `--release` ou `--test-site`. La racine publique du dépôt reste la V3.2.2 vérifiée.
 
-## Prochaine phase (non activée)
+## Prochaines phases (paiement non activé)
 
 1. Valider le prix, les fonctions réservées et l'usage réel avec quelques testeurs. Ne pas déplacer les fonctionnalités de l'app existante avant décision.
 2. Inventorier et vérifier les droits des illustrations, vidéos, textes, noms et marques ; ne pas commercialiser sous le nom de Charles Glass ni affirmer une affiliation sans autorisation. Les sources pédagogiques doivent être attribuées ; utiliser une marque originale et des ressources autorisées.
