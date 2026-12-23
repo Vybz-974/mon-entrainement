@@ -78,3 +78,13 @@ test('commercial account navigation is isolated from local training storage and 
  assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),base);assert.equal(x.storage.size,1);
  const live=await boot('dist-release/index.html',{muscu_mathieu_v1:base},runtime);await live.listeners.click({target:{closest:()=>({dataset:{view:'profile'}})}});assert.doesNotMatch(live.elements.get('main').innerHTML,/Mon compte/);
 });
+
+
+test('cycle guidance is visible in the commercial wizard and updates with cycle length without changing local data',async()=>{
+ const raw=JSON.stringify(fixture()),x=await boot('dist-commercial/index.html',{muscu_mathieu_v4_commercial_preview:raw});
+ await x.listeners.click({target:{closest:()=>({dataset:{view:'program-create'}})}});
+ assert.match(x.elements.get('main').innerHTML,/Cycle ou séances par semaine : quelle différence/);assert.match(x.elements.get('main').innerHTML,/Cycle : 3 séances/);
+ const form=x.context.document.getElementById('generator-form');form.elements={cycleLength:{value:'5'},frequency:{value:'3'}};
+ const target={name:'cycleLength',value:'5',dataset:{},closest:s=>s==='#generator-form'};x.listeners.input({target});
+ const result=x.elements.get('cycle-education').innerHTML;assert.match(result,/Cycle : 5 séances/);assert.match(result,/Fréquence : 3 séances\/semaine/);assert.match(result,/Semaine 2/);assert.match(result,/S4/);assert.match(result,/S5/);assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
+});

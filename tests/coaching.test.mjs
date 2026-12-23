@@ -6,7 +6,7 @@ import * as P from '../src/premium.mjs';
 import * as G from '../src/programmer.mjs';
 import * as H from '../src/coaching.mjs';
 import * as U from '../src/coaching-ui.mjs';
-import {GOALS,STRUCTURE_HELP} from '../src/education.mjs';
+import {GOALS,STRUCTURE_HELP,cycleExample} from '../src/education.mjs';
 import {byId,initialInventory} from '../src/catalog.mjs';
 import {emptyDB} from '../src/legacy.mjs';
 const T=Date.parse('2026-01-01T12:00:00Z'),D=86400000;
@@ -34,3 +34,19 @@ test('technical corrections apply to guidance without rewriting historic prescri
 test('home shows programme name and direct programme management while preserving the profile route',()=>{const d=active(),p=P.activeProgram(d),html=U.homeCard(d,T+14*D);assert.ok(html.includes(p.name));assert.match(html,/Gérer mon programme/);assert.match(html,/Suivi et bilans/);assert.match(U.review(d,T+14*D),/Difficulté ressentie/);});
 test('initial guidance follows the planned RIR and does not invent repetition reserve for a timed hold',()=>{const d=active(),body={prescription:{definition:byId('bw-pushup'),rir:3},rows:[]},hold={prescription:{definition:byId('bw-plank'),rir:''},rows:[]};assert.match(E.progression(d,body).text,/3 répétitions/);assert.doesNotMatch(E.progression(d,hold).text,/répétitions en réserve/);});
 test('remise en forme stays valid from one to seven sessions in all levels and environments with declared chair equipment',()=>{for(let frequency=1;frequency<=7;frequency++)for(const level of Object.keys(G.LEVELS))for(const mode of ['gym','smart','body','hybrid']){const d=emptyDB(),p=G.generate(d,{goal:'fitness',frequency,level,mode,equipment:{chair:true}});assert.equal(p.orientation,'fitness');assert.ok(p.days.every(day=>G.estimateDay(day)<=p.minutes));P.validate(P.saveProgram(d,p));}});
+
+
+test('cycle education differentiates the rotation from weekly attendance at every supported rhythm',()=>{
+ const p=cycleExample(5,3);assert.deepEqual(p.weeks,[[1,2,3],[4,5,1]]);assert.equal(p.firstTourWeeks,2);
+ assert.deepEqual(cycleExample(2,3).weeks,[[1,2,1],[2,1,2]]);assert.deepEqual(cycleExample(3,3).weeks,[[1,2,3],[1,2,3]]);
+ assert.equal(cycleExample(7,1).firstTourWeeks,7);assert.equal(cycleExample(7,1).continues,true);
+ for(let l=1;l<=7;l++)for(let f=1;f<=14;f++){const e=cycleExample(l,f);assert.equal(e.firstTourWeeks,Math.ceil(l/f));assert.ok(e.weeks.every(w=>w.length===f));assert.deepEqual(e.weeks.flat(),Array.from({length:e.weeks.length*f},(_,i)=>i%l+1));}
+ for(const a of [[0,3],[3,0],[8,3],[3,15],[3,1.5],['5',3]])assert.equal(cycleExample(...a),null);
+});
+test('cycle help shows chosen session, rotation and configurable review milestones without mutating training data',()=>{
+ const d=active(),before=JSON.stringify(d),html=U.cycleGuide(5,3,{position:2,expanded:true});
+ for(const term of ['Cycle : 5 séances','Fréquence : 3 séances/semaine','Séance 3 sur 5','Semaine 2','S4','S5','nouveau tour','rien ne se réinitialise le lundi'])assert.ok(html.toLowerCase().includes(term.toLowerCase()),term);
+ assert.match(U.cycleGuide(2,3),/même semaine/);assert.match(U.cycleGuide(3,3),/tour complet chaque semaine/);
+ assert.match(U.cycleGuide(7,1),/7 semaines de planning/);assert.match(U.reviewGuide(3,9),/Après 3 semaines/);assert.match(U.reviewGuide(3,9),/Après 9 semaines/);assert.match(U.review(d,T),/Combien de temps garder mon programme/);
+ assert.equal(JSON.stringify(d),before);
+});

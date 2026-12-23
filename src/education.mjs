@@ -17,3 +17,10 @@ export const STRUCTURE_HELP={
  free:{name:'Programme libre',description:'Organise tes propres séances et leur ordre.',benefit:'S’adapte à tes contraintes et préférences.',constraint:'La répartition des exercices et du volume reste à vérifier.',frequency:'Selon tes disponibilités, de 1 à 7 séances par semaine.',example:['Ton choix','Ton choix','Ton choix']}
 };
 export function recommendation(config,program){const goal=GOALS[config.goal]?.name||'ton objectif',structure=STRUCTURE_HELP[config.structure]?.name||'la structure choisie';return [`Objectif ${goal} : la structure ${structure} organise ${program.days.length} contenu${program.days.length>1?'s':''} pour un objectif de ${config.frequency} séance${config.frequency>1?'s':''} par semaine. Le cycle peut continuer la semaine suivante.`,`La durée de ${config.minutes} minutes, le niveau choisi, le matériel déclaré et les exclusions limitent la proposition. Une préférence incompatible n’est pas forcée.`,config.priorities?.length?'Priorités déclarées : '+config.priorities.join(', ')+'. Un bonus modéré peut être limité par le temps et les sollicitations déjà prévues.':'Les priorités restent modifiables ; aucune structure n’est classée universellement supérieure.',config.goal==='force'||config.structure==='powerbuilding'?'Les mouvements principaux de salle peuvent recevoir un travail de force et des repos plus longs ; les isolations gardent des prescriptions distinctes.':'Les répétitions, séries, repos et RIR cibles sont des points de départ modifiables. Le RIR réalisé reste à renseigner.'];}
+
+// Illustrative rotation only: no inferred calendar appointments or completed sessions.
+export function cycleExample(length,frequency){
+ if(!Number.isInteger(length)||!Number.isInteger(frequency)||length<1||length>7||frequency<1||frequency>14)return null;
+ const firstTourWeeks=Math.ceil(length/frequency),shownWeeks=Math.min(3,Math.max(2,firstTourWeeks));
+ return {length,frequency,firstTourWeeks,weeks:Array.from({length:shownWeeks},(_,week)=>Array.from({length:frequency},(_,slot)=>((week*frequency+slot)%length)+1)),continues:firstTourWeeks>shownWeeks};
+}
