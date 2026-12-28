@@ -10,7 +10,7 @@ if(testSite&&(live||standalone))throw Error('Le site de test doit être construi
 const output=path.resolve(process.argv.find((v,i)=>i>1&&!v.startsWith('--'))||(commercial?(standalone?'dist-commercial-standalone':'dist-commercial'):testSite?'dist-test':live?'dist-release':'dist-preview'));
 await mkdir(output,{recursive:true});
 const accounts= commercial&&!standalone;
-const names=['account-config','account','legacy','config','catalog','special-workouts','media','anatomy','objectives','techniques','engine','coaching','visuals','account-ui','offers','offers-ui','premium','science','programmer','education','coaching-ui','rir','reset','patch-ui','pain-ui','premium-ui','cycles-ui','app'];
+const names=['account-config','account','legacy','config','catalog','special-workouts','media','anatomy','objectives','techniques','engine','coaching','visuals','mobility','mobility-ui','account-ui','offers','offers-ui','premium','science','programmer','education','coaching-ui','rir','reset','patch-ui','pain-ui','premium-ui','cycles-ui','app'];
 let bundle='const __modules={};\n';
 for(const name of names){
  let source=await readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8');
@@ -29,7 +29,7 @@ for(const name of names){
  bundle+=`__modules[${JSON.stringify(name)}]=(()=>{\n${source}\nreturn {${bindings.join(',')}};\n})();\n`;
 }
 const [html,baseCss,manifest,refinement]=await Promise.all([readFile(new URL('../src/shell.html',import.meta.url),'utf8'),readFile(new URL('../src/premium.css',import.meta.url),'utf8'),readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'),readFile(new URL('../src/refinement.css',import.meta.url),'utf8')]);
-const css=baseCss+'\n'+refinement+'\n'+await readFile(new URL('../src/cycles.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/coaching.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/rir.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/patch.css',import.meta.url),'utf8')+(commercial?'\n'+await readFile(new URL('../src/offers.css',import.meta.url),'utf8'):'');
+const css=baseCss+'\n'+refinement+'\n'+await readFile(new URL('../src/cycles.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/coaching.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/mobility.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/rir.css',import.meta.url),'utf8')+'\n'+await readFile(new URL('../src/patch.css',import.meta.url),'utf8')+(commercial?'\n'+await readFile(new URL('../src/offers.css',import.meta.url),'utf8'):'');
 let result=html.replace('<link rel="stylesheet" href="styles.css">',`<style>${css}</style>`).replace('<script type="module" src="app.mjs"></script>',`<script>\n${bundle.replace(/<\/script/gi,'<\\/script')}\n</script>`).replace('FORCE & MASSE · V2',live?'FORCE & MASSE · MULTIMODE':'MULTIMODE · EN TEST').replace('Mon entraînement</title>',`Mon entraînement${live?'':' · V3.2 en test'}</title>`);
 if(accounts){await bundleSDK({entryPoints:[new URL('../src/account-sdk.mjs',import.meta.url).pathname],outfile:path.join(output,'account-sdk.js'),bundle:true,minify:true,platform:'browser',format:'iife',globalName:'MonTrainingSDK',target:['safari15','chrome100'],legalComments:'inline'});result=result.replace('<script>\n','<script src="account-sdk.js"></script><script>\n');}
 if(live)result=result.replace('Version de développement · V3.2',`Version ${BRAND.version}`);

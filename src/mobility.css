@@ -1,0 +1,36 @@
+.mobility-entry{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:13px 15px;margin:12px 0;min-width:0}
+.mobility-entry>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.mobility-entry strong{font-size:16px}
+.mobility-entry small,.mobility-routine-card small,.mobility-exercise summary small{color:var(--muted);font-size:12px;line-height:1.45}
+.mobility-entry-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--text);background:var(--surface)}
+.mobility-page{max-width:760px;margin:0 auto}
+.mobility-section{margin:22px 0}
+.mobility-section h2{font-size:19px;margin:0 0 12px}
+.mobility-routines{display:grid;gap:9px}
+.mobility-routine-card{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px;min-width:0}
+.mobility-routine-card>span{display:grid;gap:4px;min-width:0}
+.mobility-routine-card strong{font-size:15px}
+.mobility-routine-card>.ico,.mobility-entry>.ico,.mobility-exercise summary>.ico{flex:none}
+.mobility-filters{display:flex;flex-wrap:wrap;overflow:visible;gap:7px;margin:0 0 12px}
+.mobility-exercises{display:grid;gap:9px}
+.mobility-exercise summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:13px 14px;cursor:pointer;list-style:none}
+.mobility-exercise summary::-webkit-details-marker{display:none}
+.mobility-exercise summary span{display:grid;gap:3px;min-width:0}
+.mobility-exercise summary strong{font-size:15px;overflow-wrap:anywhere}
+.mobility-exercise[open] summary>.ico{transform:rotate(180deg)}
+.mobility-exercise .mobility-instructions{padding:0 14px 14px;border-top:1px solid var(--line)}
+.mobility-dosage{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:11px 0;margin:0}
+.mobility-dosage strong{font-size:16px}
+.mobility-dosage span{color:var(--muted);font-size:12px}
+.mobility-instructions ol{padding-left:22px;margin:14px 0;font-size:15px;line-height:1.55}
+.mobility-instructions li+li{margin-top:7px}
+.mobility-instructions p.subtle{line-height:1.55}
+.mobility-follow,.mobility-finished{max-width:650px;margin:18px auto;padding:20px;overflow-wrap:anywhere}
+.mobility-follow h2{font-size:23px;margin:4px 0 14px;line-height:1.2}
+.mobility-progress{width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--accent);margin:14px 0}
+.mobility-step-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.mobility-advice,.mobility-reference{font-size:13px;line-height:1.6}
+.mobility-reference a{color:inherit;text-decoration:underline}
+.mobility-finished h2{margin-top:12px}
+@media(min-width:650px){.mobility-routines{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.mobility-follow,.mobility-finished{padding:15px}.mobility-step-actions{grid-template-columns:1fr}}

@@ -94,3 +94,30 @@ test('cycle guidance is visible in the commercial wizard and updates with cycle 
  const target={name:'cycleLength',value:'5',dataset:{},closest:s=>s==='#generator-form'};x.listeners.input({target});
  const result=x.elements.get('cycle-education').innerHTML;assert.match(result,/Ordre des séances : 1 → 2 → 3 → 4 → 5 → 1…/);assert.match(result,/Cycle : 5 séances/);assert.match(result,/Fréquence : 3 séances\/semaine/);assert.match(result,/Semaine 2/);assert.match(result,/S4/);assert.match(result,/S5/);assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
 });
+
+test('the bundled mobility library and guided routine are reachable and leave existing training storage byte-for-byte unchanged',async()=>{
+ const raw=JSON.stringify(fixture()),x=await boot('dist-commercial/index.html',{muscu_mathieu_v4_commercial_preview:raw});
+ const click=dataset=>x.listeners.click({target:{closest:()=>({dataset})}}),main=()=>x.elements.get('main').innerHTML;
+ await click({view:'library'});assert.match(main(),/data-view="mobility"/);
+ await click({view:'mobility'});assert.match(main(),/Routines guidées/);assert.match(main(),/data-view="library" aria-label="Retour"/);
+ await click({mobilityZone:'hips'});assert.match(main(),/Transitions de hanches 90\/90/);assert.doesNotMatch(main(),/Cercles de poignets/);
+ await click({mobilityRoutine:'upper'});assert.match(main(),/Exercice 1 sur 5/);assert.match(main(),/Cercles d’épaules/);
+ await click({mobilityStep:'next'});assert.match(main(),/Exercice 2 sur 5/);assert.match(main(),/Mobilité des omoplates au mur/);
+ await click({mobilityStep:'prev'});assert.match(main(),/Exercice 1 sur 5/);
+ for(let i=0;i<5;i++)await click({mobilityStep:'next'});assert.match(main(),/Routine terminée/);
+ await click({mobilityStep:'restart'});assert.match(main(),/Exercice 1 sur 5/);
+ await click({view:'mobility'});assert.match(main(),/Transitions de hanches 90\/90/);
+ await click({view:'prep'});assert.match(main(),/data-view="mobility"/);
+ await click({view:'mobility'});assert.match(main(),/data-view="prep" aria-label="Retour"/);
+ assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
+});
+
+test('a started resistance session can be resumed unchanged after browsing mobility',async()=>{
+ const E=await import('../src/engine.mjs'),P=await import('../src/premium.mjs');
+ let d=E.start(fixture(),'gym',0);d=P.record(d,0,0,{value:8,load:70,done:true});
+ const raw=JSON.stringify(d),x=await boot('dist-commercial/index.html',{muscu_mathieu_v4_commercial_preview:raw});
+ const click=dataset=>x.listeners.click({target:{closest:()=>({dataset})}}),main=()=>x.elements.get('main').innerHTML;
+ await click({view:'library'});await click({view:'mobility'});await click({mobilityRoutine:'whole'});await click({mobilityStep:'next'});
+ await click({view:'train'});assert.match(main(),/value="70"/);assert.match(main(),/value="8"/);
+ assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
+});
