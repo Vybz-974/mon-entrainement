@@ -83,7 +83,7 @@ function validatePlan(plan){
  check(obj(plan)&&['drop','triple'].includes(plan.kind)&&Array.isArray(plan.exerciseIds)&&
   plan.exerciseIds.length===(plan.kind==='triple'?3:1)&&plan.exerciseIds.every(validId)&&new Set(plan.exerciseIds).size===plan.exerciseIds.length);
 }
-function validateSession(s){check(obj(s)&&text(s.id,150)&&when(s.startedAt)&&Object.hasOwn(MODES,s.mode)&&Number.isInteger(s.day)&&s.day>=0&&s.day<=6&&text(s.name,119)&&Array.isArray(s.entries)&&s.entries.length>=1&&s.entries.length<=100);for(const e of s.entries)validateEntry(e);if(s.techniquePlan!==undefined)validatePlan(s.techniquePlan);if(s.date)check(when(s.date));}
+function validateSession(s){check(obj(s)&&text(s.id,150)&&when(s.startedAt)&&Object.hasOwn(MODES,s.mode)&&Number.isInteger(s.day)&&s.day>=0&&s.day<=6&&text(s.name,119)&&Array.isArray(s.entries)&&s.entries.length>=1&&s.entries.length<=100);for(const e of s.entries)validateEntry(e);if(s.techniquePlan!==undefined)validatePlan(s.techniquePlan);if(s.coreFinisher!==undefined)check(['guided','free'].includes(s.coreFinisher),'Complément non reconnu.');if(s.date)check(when(s.date));}
 export function validateDB(db){
  validateLegacy(db);
  if(db.v3!==undefined){const v=db.v3;check(obj(v)&&v.version===3&&Object.hasOwn(MODES,v.mode)&&Number.isInteger(v.slot)&&v.slot>=0&&v.slot<7&&obj(v.programs)&&obj(v.memory)&&Array.isArray(v.history));validateInventory(v.inventory);
@@ -116,7 +116,7 @@ export function stats(db,now=Date.now()){
 export function alternatives(db,def,mode='hybrid',options={}){
  const inv=state(db).inventory,summary=stats(db),excluded=new Set(options.excluded||[]),used=new Set(options.used||[]);
  const current=byId(def.id)||def;
- return catalog(db).filter(ex=>ex.id!==def.id&&available(ex,inv)&&compatibleType(ex,mode)&&
+ return catalog(db).filter(ex=>(!ex.finisherOnly||def.finisherOnly)&&ex.id!==def.id&&available(ex,inv)&&compatibleType(ex,mode)&&
  !excluded.has(ex.id)&&!used.has(ex.id)&&(!ex.id.startsWith('cg-')&&!ex.id.startsWith('special-'))&&
  equivalentRole(current,ex)&&ex.muscles.some(m=>current.muscles.includes(m))&&ex.unit===current.unit&&
  (options.maxLevel===undefined||ex.level<=options.maxLevel)&&

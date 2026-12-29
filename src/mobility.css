@@ -34,3 +34,10 @@
 .mobility-finished h2{margin-top:12px}
 @media(min-width:650px){.mobility-routines{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.mobility-follow,.mobility-finished{padding:15px}.mobility-step-actions{grid-template-columns:1fr}}
+
+.mobility-launch{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;margin:10px 0;text-align:left;min-height:44px}
+.mobility-launch span{flex:1;min-width:0}
+.mobility-launch small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.core-plan{padding:14px;text-align:left}
+.core-plan ul{padding-left:20px;margin:10px 0 14px;line-height:1.55}
+.core-plan .primary{width:100%}

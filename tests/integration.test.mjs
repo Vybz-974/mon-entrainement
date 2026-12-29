@@ -124,3 +124,41 @@ test('a started resistance session can be resumed unchanged after browsing mobil
  await click({view:'train'});assert.match(main(),/value="70"/);assert.match(main(),/value="8"/);
  assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
 });
+
+test('actual V4 session offers mobility at the start, then a guided or free core finisher without an extra session',async()=>{
+ const E=await import('../src/engine.mjs'),P=await import('../src/premium.mjs');
+ let d=E.start({drafts:{},history:[],weights:[]},'gym',0);
+ const key='muscu_mathieu_v4_commercial_preview',x=await boot('dist-commercial/index.html',{[key]:JSON.stringify(d)},{FormData:class{get(k){return k==='sets'?'2':null;}getAll(k){return k==='exercise'?['bw-deadbug','bw-side']:[];}}});
+ const click=dataset=>x.listeners.click({target:{closest:()=>({dataset})}}),main=()=>x.elements.get('main').innerHTML,sheet=()=>x.elements.get('sheet-content').innerHTML;
+ await click({view:'session'});const recommended=main().match(/data-mobility-session="(upper|lower|whole)"/);assert.ok(recommended);
+ const before=x.storage.get(key);await click({mobilitySession:recommended[1]});assert.match(main(),/data-view="session" aria-label="Retour"/);
+ await click({mobilityStep:'next'});await click({view:'session'});assert.equal(x.storage.get(key),before);
+ // Validate the first set by the regular quick action; load the test row first.
+ x.context.document.querySelector=selector=>selector.includes('data-field="load"')?{value:'50'}:selector.includes('data-field="value"')?{value:'8'}:null;
+ await click({action:'quick'});
+ assert.doesNotMatch(main(),/data-mobility-session=/);
+ await click({action:'finish'});assert.match(sheet(),/data-action="core-guided"/);assert.match(sheet(),/data-action="core-free"/);assert.match(sheet(),/data-action="core-skip"/);
+ await click({action:'core-free'});assert.match(sheet(),/id="core-finisher-form"/);assert.match(sheet(),/Dead bug/);
+ x.listeners.submit({target:{id:'core-finisher-form'},preventDefault(){}});
+ const saved=JSON.parse(x.storage.get(key));assert.equal(saved.v3.active.id,d.v3.active.id);assert.equal(saved.v3.active.coreFinisher,'free');assert.equal(saved.v3.active.entries.filter(e=>e.finisher).length,2);assert.equal(saved.v3.history.length,0);assert.equal(saved.v3.active.mode,'gym');assert.match(main(),/Complément · Abdos \/ gainage/);assert.match(main(),/Dead bug/);
+ const dialog=x.context.document.getElementById('confirm-dialog');let closed;dialog.addEventListener=(name,fn)=>{if(name==='close')closed=fn;};
+ const task=click({action:'finish'});await new Promise(r=>setImmediate(r));assert.ok(closed);dialog.returnValue='confirm';closed();await task;
+ const finished=JSON.parse(x.storage.get(key));assert.equal(finished.v3.history.length,1);assert.equal(finished.v3.slot,1);assert.equal(finished.v3.active,null);
+});
+
+test('actual last rest screen offers the fixed core routine or skip, and both routes archive once',async()=>{
+ const P=await import('../src/premium.mjs'),{byId}=await import('../src/catalog.mjs');
+ const key='muscu_mathieu_v4_commercial_preview',p={definition:byId('bw-pushup'),sets:1,min:8,max:10,rest:60,load:0,tempo:'2–0–1',range:'Confortable'};
+ for(const kind of ['guided','skip']){
+  const d=P.customStart({drafts:{},history:[],weights:[]},'body','Test libre',[p]);
+  const x=await boot('dist-commercial/index.html',{[key]:JSON.stringify(d)}),click=dataset=>x.listeners.click({target:{closest:()=>({dataset})}}),main=()=>x.elements.get('main').innerHTML;
+  await click({view:'session'});await click({action:'quick'});assert.match(main(),/Abdos \/ gainage et fin de séance/);
+  await click({action:'finish'});assert.match(x.elements.get('sheet-content').innerHTML,/Crunch au sol/);
+  if(kind==='guided'){
+   await click({action:'core-guided'});assert.match(main(),/Crunch au sol/);await click({action:'quick'});await click({action:'next-target'});await click({action:'quick'});await click({action:'next-target'});assert.match(main(),/Gainage/);await click({action:'quick'});await click({action:'next-target'});await click({action:'quick'});assert.match(main(),/Terminer la séance/);
+  }
+  const dialog=x.context.document.getElementById('confirm-dialog');let closed;dialog.addEventListener=(name,fn)=>{if(name==='close')closed=fn;};
+  const task=click({action:kind==='guided'?'finish':'core-skip'});await new Promise(r=>setImmediate(r));assert.ok(closed);dialog.returnValue='confirm';closed();await task;
+  const n=JSON.parse(x.storage.get(key));assert.equal(n.v3.history.length,1);assert.equal(n.v3.history[0].entries.filter(e=>e.finisher&&e.rows.every(r=>r.done)).length,kind==='guided'?2:0);assert.equal(n.v3.slot,d.v3.slot);
+ }
+});

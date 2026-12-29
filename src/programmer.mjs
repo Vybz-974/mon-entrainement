@@ -72,7 +72,7 @@ export function loadWarnings(program){const direct=volume(program),secondary=sec
 export function generate(db,input){
  const c=normalizeConfig(input),work=E.evolve(db);if(c.equipment)work.v3.inventory.equipment={...work.v3.inventory.equipment,...c.equipment};
  const all=E.catalog(work),known=new Set(all.map(ex=>ex.id));E.check([...c.preferred,...c.excluded].every(v=>known.has(v)),'Un exercice sélectionné n’est plus disponible dans la bibliothèque.');E.check(!c.preferred.some(id=>c.excluded.includes(id)),'Un exercice ne peut pas être préféré et exclu.');
- const pool=all.filter(ex=>E.compatibleType(ex,c.mode)&&E.available(ex,work.v3.inventory)&&!c.excluded.includes(ex.id)&&ex.level<=(c.level==='novice'?1:c.level==='intermediate'?3:5)&&ex.pattern!=='extension'&&!ex.id.startsWith('cg-')&&!ex.id.startsWith('special-'));
+ const pool=all.filter(ex=>!ex.finisherOnly&&E.compatibleType(ex,c.mode)&&E.available(ex,work.v3.inventory)&&!c.excluded.includes(ex.id)&&ex.level<=(c.level==='novice'?1:c.level==='intermediate'?3:5)&&ex.pattern!=='extension'&&!ex.id.startsWith('cg-')&&!ex.id.startsWith('special-'));
  E.check(pool.length,'Aucun exercice compatible avec ce matériel. Modifie les équipements ou les exclusions.');
  const notices=[],days=[],usage={},dayGroups=[],roleUsage={};
  for(let i=0;i<c.cycleLength;i++){
