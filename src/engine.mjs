@@ -1,5 +1,6 @@
 import * as O from './objectives.mjs';
 import * as T from './techniques.mjs';
+import {equivalentRole,role} from './training-roles.mjs';
 import {clone,LEGACY_KEY,LEGACY_PLAN,defaultProgram,validateBackup as validateLegacy,Store as LegacyStore} from './legacy.mjs';
 import {CATALOG,MODES,EQUIPMENT,byId,initialInventory,presets} from './catalog.mjs';
 export const PREVIEW_KEY='muscu_mathieu_v32_preview';
@@ -13,7 +14,19 @@ export function check(ok,message='Données non reconnues. Aucun remplacement eff
 let sequence=0;
 const uid=prefix=>`${prefix}-${Date.now().toString(36)}-${(++sequence).toString(36)}`;
 export function definitionFor(name){const found=CATALOG.find(ex=>ex.name===name);return clone(found||{...byId('gym-bench'),id:`custom-${Array.from(name).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7).toString(36)}`,name,muscles:[],secondary:[],pattern:'custom',family:'custom',requires:['gym'],anchor:'Selon ton installation',safety:'Exercice personnalisé : vérifie toi-même le matériel et le mouvement.'});}
-export function gymProgram(db){return clone(db.v2?.program||defaultProgram()).map(day=>({name:day.name,ex:day.ex.map(ex=>({definition:definitionFor(ex[0]),sets:ex[1],min:ex[2],max:ex[2],load:ex[3]===''?'':+ex[3],rest:ex[4],tempo:'2–0–1',range:'Confortable et contrôlée'}))}));}
+export function gymProgram(db){
+ const fresh=!db.v2&&!db.history.length&&!Object.values(db.drafts||{}).some(d=>Object.keys(d||{}).length);
+ const days=clone(db.v2?.program||defaultProgram()).map(day=>({name:day.name,ex:day.ex.map(ex=>({definition:definitionFor(ex[0]),sets:ex[1],min:ex[2],max:ex[2],load:fresh||ex[3]===''?'':+ex[3],rest:ex[4],tempo:'2–0–1',range:'Confortable et contrôlée'}))}));
+ if(fresh){
+  // New users should not inherit old personal loads or unassessed pull-up ability.
+  for(const d of days)for(const r of d.ex){if(r.definition.id==='gym-pullup')r.definition=clone(byId('gym-lat-pulldown'));r.rir=3;}
+  const extra=(id,min,max,rest)=>({definition:clone(byId(id)),sets:2,min,max,rest,load:byId(id).type==='body'?0:'',rir:byId(id).unit==='seconds'?'':3,tempo:'2–0–1',range:'Confortable et contrôlée'});
+  days[0].ex.push(extra('gym-calf',12,15,75));
+  days[1].ex.push(extra('bw-plank',20,35,60));
+  days[2].ex.push(extra('gym-calf',12,15,75),extra('bw-side',20,30,60));
+ }
+ return days;
+}
 export function state(db){const pending=Object.keys(db.v2?.active||{}).find(k=>/^[012]$/.test(k))??Object.keys(db.drafts).find(k=>Object.keys(db.drafts[k]||{}).length);return db.v3||{version:3,mode:'gym',slot:pending!==undefined?+pending:db.history.length?(db.history.slice().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0].day+1)%3:0,inventory:initialInventory(),programs:{gym:gymProgram(db),...presets()},active:null,history:[],memory:{},timer:db.v2?.timer?clone(db.v2.timer):null};}
 export function evolve(db){const next=clone(db);next.v3=clone(state(db));return next;}
 function validDefinition(ex){check(obj(ex)&&validId(ex.id)&&text(ex.name,119)&&ex.name.trim()&&['gym','smart','body'].includes(ex.type)&&text(ex.pattern,50)&&Array.isArray(ex.muscles)&&ex.muscles.every(x=>text(x,40))&&Array.isArray(ex.requires)&&ex.requires.every(x=>Object.hasOwn(EQUIPMENT,x))&&['reps','seconds'].includes(ex.unit));}
@@ -84,7 +97,7 @@ export class Store extends LegacyStore{
  commit(next){validateDB(next);check(this.storage.getItem(this.key)===this.raw,'Un autre onglet a modifié les données. Recharge avant de continuer.');if(this.raw!==null&&this.storage.getItem(`${this.key}_before_v3`)===null)this.storage.setItem(`${this.key}_before_v3`,this.raw);return super.commit(next);}
 }
 export function available(ex,inv){return [...new Set([...ex.requires,...(byId(ex.id)?.requires||[])])].every(k=>k==='support'?(inv.equipment.support||inv.equipment.chair):inv.equipment[k])&&(ex.type!=='smart'||inv.bands.some(b=>b.enabled));}
-export function catalog(db){const extra=Object.values(state(db).programs).flatMap(program=>program.flatMap(d=>d.ex.map(p=>p.definition)));return [...new Map([...CATALOG,...extra,...(db.v3?.premium?.programLibrary||[]).flatMap(p=>p.days.flatMap(d=>d.ex.map(p=>p.definition))),...(db.v3?.premium?.customExercises||[])].map(ex=>[ex.id,ex])).values()];}
+export function catalog(db){const extra=Object.values(state(db).programs).flatMap(program=>program.flatMap(d=>d.ex.map(p=>p.definition)));return [...new Map([...extra,...(db.v3?.premium?.programLibrary||[]).flatMap(p=>p.days.flatMap(d=>d.ex.map(p=>p.definition))),...(db.v3?.premium?.customExercises||[]),...CATALOG].map(ex=>[ex.id,ex])).values()];}
 export function checkDefinition(def){validDefinition(def);return def;}
 export function checkProgram(program){check(Array.isArray(program)&&program.length>=1&&program.length<=7);for(const d of program){check(text(d.name,119)&&d.name.trim()&&Array.isArray(d.ex)&&d.ex.length>=1&&d.ex.length<=20);d.ex.forEach(validPrescription);}return program;}
 export function createEntry(db,prescription){validPrescription(prescription);return newEntry(db,prescription);}
@@ -100,19 +113,39 @@ export function stats(db,now=Date.now()){
  const recover=new Set();for(const h of allHistory(db).filter(h=>now-Date.parse(h.date)>=0&&now-Date.parse(h.date)<36*3600000))for(const e of h.entries)if(e.rows.some(r=>r.done))e.prescription.definition.muscles.forEach(m=>recover.add(m));
  return {week,sessions:week.length,volume,dosControl,recover:[...recover]};
 }
-export function alternatives(db,def,mode='hybrid'){
- const inv=state(db).inventory,summary=stats(db);
- return catalog(db).filter(ex=>ex.id!==def.id&&available(ex,inv)&&compatibleType(ex,mode)&&(ex.pattern===def.pattern&&ex.muscles.some(m=>def.muscles.includes(m))&&ex.unit===def.unit))
- .map(ex=>({ex,score:(ex.pattern===def.pattern?40:0)+ex.muscles.filter(m=>def.muscles.includes(m)).length*20+(ex.type===def.type?3:0)+(previous(db,ex)?2:0)-(summary.volume['Épaules']>=6&&ex.muscles.includes('Épaules')?20:0)-ex.muscles.filter(m=>summary.recover.includes(m)).length*3-(ex.level>def.level+1?10:0)})).sort((a,b)=>b.score-a.score||a.ex.name.localeCompare(b.ex.name)).map(x=>x.ex);
+export function alternatives(db,def,mode='hybrid',options={}){
+ const inv=state(db).inventory,summary=stats(db),excluded=new Set(options.excluded||[]),used=new Set(options.used||[]);
+ const current=byId(def.id)||def;
+ return catalog(db).filter(ex=>ex.id!==def.id&&available(ex,inv)&&compatibleType(ex,mode)&&
+ !excluded.has(ex.id)&&!used.has(ex.id)&&(!ex.id.startsWith('cg-')&&!ex.id.startsWith('special-'))&&
+ equivalentRole(current,ex)&&ex.muscles.some(m=>current.muscles.includes(m))&&ex.unit===current.unit&&
+ (options.maxLevel===undefined||ex.level<=options.maxLevel)&&
+ (ex.id!=='bw-dipsbench'||current.id==='bw-dipsbench'))
+ .map(ex=>({ex,score:(role(ex)===role(current)?40:0)+ex.muscles.filter(m=>current.muscles.includes(m)).length*20+(ex.type===current.type?3:0)+(previous(db,ex)?2:0)-(summary.volume['Épaules']>=6&&ex.muscles.includes('Épaules')?20:0)-ex.muscles.filter(m=>summary.recover.includes(m)).length*3-(ex.level>current.level+1?20:0)})).sort((a,b)=>b.score-a.score||a.ex.name.localeCompare(b.ex.name)).map(x=>x.ex);
 }
 export function compatibleType(ex,mode){return mode==='gym'?['gym','body'].includes(ex.type):mode==='hybrid'?['smart','body'].includes(ex.type):ex.type===mode;}
 export function trainingId(db,mode=state(db).mode){const s=state(db),p=s.premium||{};return p.activeProgramId||p.activePrograms?.[mode]||'base-'+mode;}
 export function trainingDays(db,mode=state(db).mode){const s=state(db),record=s.premium?.programLibrary?.find(p=>p.id===trainingId(db,mode)&&!p.deletedAt&&!p.archivedAt);return record?.days||s.programs[mode].map((d,i)=>({...d,id:d.id||'day-'+mode+'-'+i}));}
 export function dayName(db,index=state(db).slot){const days=trainingDays(db);return (days[index]||days[0]).name;}
 export function compatibleProgram(db,mode=state(db).mode,day=state(db).slot){
- const s=state(db),days=trainingDays(db,mode),p=clone(days[day]||days[0]),changes=[];
- p.ex=p.ex.map(row=>{if(available(row.definition,s.inventory)&&compatibleType(row.definition,mode))return row;const ex=alternatives(db,row.definition,mode)[0];if(ex){changes.push(`${row.definition.name} remplacé par ${ex.name}`);return {...row,definition:clone(ex),load:ex.type==='body'?0:'',min:ex.unit==='seconds'?20:row.min,max:ex.unit==='seconds'?30:row.max};}changes.push(`${row.definition.name} : matériel manquant, remplacement nécessaire`);return row;});
- return {...p,changes,unavailable:p.ex.filter(row=>!available(row.definition,s.inventory)||!compatibleType(row.definition,mode)).map(row=>row.definition.name)};
+ const s=state(db),days=trainingDays(db,mode),p=clone(days[day]||days[0]),changes=[],unavailable=[];
+ const record=s.premium?.programLibrary?.find(r=>r.id===trainingId(db,mode));
+ const excluded=record?.config?.excluded||[];
+ const maxLevel=record?.level==='novice'?1:record?.level==='intermediate'?3:record?.level==='advanced'?5:undefined;
+ const retained=new Set(p.ex.filter(row=>available(row.definition,s.inventory)&&compatibleType(row.definition,mode)).map(row=>row.definition.id));
+ const used=new Set(retained);
+ p.ex=p.ex.map(row=>{
+  if(available(row.definition,s.inventory)&&compatibleType(row.definition,mode))return row;
+  const ex=alternatives(db,row.definition,mode,{excluded,used,maxLevel})[0];
+  if(ex){
+   used.add(ex.id);changes.push(`${row.definition.name} remplacé par ${ex.name}`);
+   const changedType=ex.type!==row.definition.type;
+   const plan=changedType?O.prescription({goal:row.progressionGoal||record?.orientation||'hypertrophy',level:record?.level||'intermediate',structure:record?.structure||'free',frequency:record?.weeklyGoal||3},ex,day):{};
+   return {...row,...plan,sets:row.sets,definition:clone(ex),load:ex.type==='body'?0:'',min:ex.unit==='seconds'?20:(plan.min??row.min),max:ex.unit==='seconds'?40:(plan.max??row.max)};
+  }
+  const msg=`${row.definition.name} : matériel manquant, remplacement nécessaire`;changes.push(msg);unavailable.push(row.definition.name);return row;
+ });
+ return {...p,changes,unavailable};
 }
 function newEntry(db,p){
  const memory=state(db).memory[p.definition.id];

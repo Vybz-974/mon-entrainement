@@ -2,6 +2,7 @@ import * as E from './engine.mjs';
 import * as O from './objectives.mjs';
 import {TECHNIQUE_OPTIONS} from './techniques.mjs';
 import {MUSCLES,MODES,EQUIPMENT} from './catalog.mjs';
+import {role,isTruePull,isCompound} from './training-roles.mjs';
 const clone=E.clone;
 export const LEVELS={novice:'Débutant',intermediate:'Intermédiaire',advanced:'Avancé'};
 export const STRUCTURES={
@@ -9,7 +10,7 @@ export const STRUCTURES={
  upperlower:{name:'Upper / Lower',lengths:[2,4,6],min:2,groups:[['upper'],['lower']]},
  ppl:{name:'Push Pull Legs',lengths:[3,6],min:3,groups:[['push'],['pull'],['lower']]},
  pplul:{name:'Push Pull Legs + Upper Lower',lengths:[5],min:5,experienced:true,groups:[['push'],['pull'],['lower'],['upper'],['lower']]},
- arnold:{name:'Arnold Split',lengths:[3,6],min:3,experienced:true,groups:[['chestback'],['arms'],['lower']]},
+ arnold:{name:'Arnold Split',lengths:[3,6],min:3,experienced:true,groups:[['chestback'],['armsShoulders'],['lower']]},
  bro:{name:'Bro Split',lengths:[5],min:5,experienced:true,groups:[['chest'],['back'],['lower'],['shoulders'],['arms']]},
  powerbuilding:{name:'Powerbuilding',lengths:[3,4,5],min:3,experienced:true,groups:[['all'],['upper'],['lower'],['upper'],['lower']]},
  free:{name:'Programme libre',lengths:[1,2,3,4,5,6,7],min:1,groups:[['all']]}
@@ -33,10 +34,37 @@ export function estimateDay(day){
  let seconds=300;for(const p of day.ex){const parts=String(p.tempo||'2–0–1').split(/[^0-9.]+/).filter(Boolean).map(Number),tempo=parts.length?Math.max(2,Math.min(10,parts.reduce((n,v)=>n+v,0))):3;const execution=p.definition.unit==='seconds'?(p.min+p.max)/2:(p.min+p.max)/2*tempo;seconds+=p.sets*execution*(p.definition.unilateral||p.definition.id==='sw-legcurl'?2:1)+Math.max(0,p.sets-1)*p.rest+60;}return Math.ceil(seconds/60);
 }
 export function volume(program,frequency=program.weeklyGoal||program.days.length){const totals={},exposures={};for(const day of program.days){const seen=new Set();for(const p of day.ex)if(p.definition.pattern!=='extension')for(const m of new Set(p.definition.muscles)){totals[m]=(totals[m]||0)+p.sets;seen.add(m);}for(const m of seen)exposures[m]=(exposures[m]||0)+1;}return {sets:Object.fromEntries(Object.entries(totals).map(([m,n])=>[m,Math.round(n*frequency/program.days.length*10)/10])),exposures:Object.fromEntries(Object.entries(exposures).map(([m,n])=>[m,Math.round(n*frequency/program.days.length*10)/10]))};}
-const groups={all:['Pectoraux','Dos','Quadriceps','Ischio-jambiers','Triceps','Abdominaux'],upper:['Pectoraux','Dos','Triceps','Biceps','Épaules'],lower:['Quadriceps','Ischio-jambiers','Fessiers','Abdominaux'],push:['Pectoraux','Triceps','Épaules'],pull:['Dos','Biceps'],chestback:['Pectoraux','Dos'],arms:['Triceps','Biceps','Épaules'],chest:['Pectoraux','Triceps'],back:['Dos','Biceps'],shoulders:['Épaules','Triceps']};
-const labels={all:'Full Body',upper:'Haut du corps',lower:'Bas du corps',push:'Push',pull:'Pull',chestback:'Pectoraux et dos',arms:'Bras et épaules',chest:'Pectoraux',back:'Dos',shoulders:'Épaules'};
+// Ordered movement templates. The first slots have the highest priority;
+// alternatives within one slot are analogous, not extra work to stack.
+const templates={
+ all:[['press'],['row','verticalPull'],['squat','singleLeg'],['hinge','kneeFlexion','hipExtension'],['core'],['verticalPress','sideDelt','rearDelt'],['triceps','biceps'],['calf']],
+ upper:[['press'],['row'],['verticalPull'],['verticalPress','sideDelt'],['rearDelt'],['triceps','biceps']],
+ lower:[['squat','singleLeg'],['hinge','hipExtension'],['kneeFlexion'],['calf'],['core']],
+ push:[['press'],['verticalPress','sideDelt'],['triceps'],['sideDelt'],['chestFly']],
+ pull:[['row'],['verticalPull'],['rearDelt'],['biceps']],
+ chestback:[['press'],['row'],['verticalPull'],['chestFly']],
+ armsShoulders:[['verticalPress'],['triceps'],['biceps'],['sideDelt'],['rearDelt']],
+ chest:[['press'],['chestFly']],
+ back:[['row'],['verticalPull'],['pullover']],
+ shoulders:[['verticalPress'],['sideDelt'],['rearDelt']],
+ arms:[['triceps'],['biceps']]
+};
+const allowedRoles={
+ all:['press','row','verticalPull','squat','singleLeg','hinge','hipExtension','kneeFlexion','kneeExtension','core','calf','verticalPress','sideDelt','rearDelt','triceps','biceps','chestFly','pullover'],
+ upper:['press','row','verticalPull','verticalPress','sideDelt','rearDelt','triceps','biceps','chestFly','pullover'],
+ lower:['squat','singleLeg','hinge','hipExtension','kneeFlexion','kneeExtension','calf','core'],
+ push:['press','verticalPress','sideDelt','triceps','chestFly'],
+ pull:['row','verticalPull','rearDelt','biceps','pullover'],
+ chestback:['press','chestFly','row','verticalPull','pullover'],
+ armsShoulders:['verticalPress','sideDelt','rearDelt','triceps','biceps'],
+ chest:['press','chestFly'],
+ back:['row','verticalPull','pullover','rearDelt'],
+ shoulders:['verticalPress','sideDelt','rearDelt'],
+ arms:['triceps','biceps']
+};
+const labels={all:'Full Body',upper:'Haut du corps',lower:'Bas du corps',push:'Push',pull:'Pull',chestback:'Pectoraux et dos',armsShoulders:'Bras et épaules',arms:'Bras',chest:'Pectoraux',back:'Dos',shoulders:'Épaules'};
+const roleLabels={press:'poussée pectoraux',row:'tirage horizontal',verticalPull:'tirage vertical',squat:'dominante genoux',singleLeg:'travail unilatéral jambes',hinge:'charnière de hanches',hipExtension:'extension de hanches',kneeFlexion:'flexion de genoux',calf:'mollets',core:'gainage / abdominaux',verticalPress:'poussée épaules',rearDelt:'arrière des épaules',sideDelt:'côté des épaules',biceps:'biceps',triceps:'triceps',chestFly:'écartés',pullover:'pull-over',kneeExtension:'extension de genoux'};
 let serial=0;const id=p=>p+'-'+Date.now().toString(36)+'-'+(++serial).toString(36);
-const accessories=new Set(['sw-facepull','sw-pullover','sw-fly','sw-reverse','gym-pec-deck','gym-rear-delt','gym-leg-extension']);
 const isolated=O.isolated;
 export function secondaryVolume(program){const totals={};for(const d of program.days)for(const row of d.ex)for(const m of new Set(row.definition.secondary||[]))if(!row.definition.muscles.includes(m))totals[m]=(totals[m]||0)+row.sets;return Object.fromEntries(Object.entries(totals).map(([m,n])=>[m,Math.round(n*(program.weeklyGoal||program.days.length)/program.days.length*10)/10]));}
 function reduceOne(program,muscle,onlyIsolation=false){const candidates=program.days.flatMap(d=>d.ex.map(row=>({row,daySets:d.ex.reduce((n,p)=>n+p.sets,0)}))).filter(({row})=>row.sets>1&&row.definition.muscles.includes(muscle)&&(!onlyIsolation||isolated(row.definition))).sort((a,b)=>b.row.sets-a.row.sets||b.daySets-a.daySets);if(!candidates.length)return false;candidates[0].row.sets--;return true;}
@@ -46,31 +74,60 @@ export function generate(db,input){
  const all=E.catalog(work),known=new Set(all.map(ex=>ex.id));E.check([...c.preferred,...c.excluded].every(v=>known.has(v)),'Un exercice sélectionné n’est plus disponible dans la bibliothèque.');E.check(!c.preferred.some(id=>c.excluded.includes(id)),'Un exercice ne peut pas être préféré et exclu.');
  const pool=all.filter(ex=>E.compatibleType(ex,c.mode)&&E.available(ex,work.v3.inventory)&&!c.excluded.includes(ex.id)&&ex.level<=(c.level==='novice'?1:c.level==='intermediate'?3:5)&&ex.pattern!=='extension'&&!ex.id.startsWith('cg-')&&!ex.id.startsWith('special-'));
  E.check(pool.length,'Aucun exercice compatible avec ce matériel. Modifie les équipements ou les exclusions.');
- const notices=[],days=[],usage={},dayGroups=[];
+ const notices=[],days=[],usage={},dayGroups=[],roleUsage={};
  for(let i=0;i<c.cycleLength;i++){
-  const group=STRUCTURES[c.structure].groups[i%STRUCTURES[c.structure].groups.length][0],targets=[...groups[group]],ex=[];
-  // Priorities affect ordering and one optional set, within the time budget.
-  targets.sort((a,b)=>Number(c.priorities.includes(b))-Number(c.priorities.includes(a)));
-  for(const muscle of targets){if(ex.some(p=>p.definition.muscles.includes(muscle)))continue;
-   const candidates=pool.filter(e=>e.muscles.includes(muscle)&&!ex.some(p=>p.definition.id===e.id));
-   const alreadyPush=ex.some(p=>p.definition.pattern==='push');
-   candidates.sort((a,b)=>Number(c.preferred.includes(b.id))*100-Number(c.preferred.includes(a.id))*100+(alreadyPush&&a.pattern==='overhead'?20:0)-(alreadyPush&&b.pattern==='overhead'?20:0)+(accessories.has(a.id)?20:0)-(accessories.has(b.id)?20:0)+(a.id==='bw-dipsbench'?25:0)-(b.id==='bw-dipsbench'?25:0)+O.selectionScore(c,a)-O.selectionScore(c,b)+(c.goal==='force'&&!isolated(a)?0:usage[a.id]||0)-(c.goal==='force'&&!isolated(b)?0:usage[b.id]||0)+(a.type===c.mode?-5:0)-(b.type===c.mode?-5:0)+(Math.abs(a.level-(c.level==='novice'?0:1))-Math.abs(b.level-(c.level==='novice'?0:1)))||a.name.localeCompare(b.name));
-   const choice=candidates[0];if(!choice){notices.push(labels[group]+' : aucune alternative pertinente pour '+muscle+' avec ce matériel.');continue;}
-   const plan=O.prescription(c,choice,i),sets=plan.sets+(c.priorities.includes(muscle)&&!choice.muscles.includes('Épaules')?1:0);
-   const p={definition:clone(choice),...plan,sets,load:choice.type==='body'?0:'',tempo:'2–0–1',range:'Confortable et contrôlée'};
-   ex.push(p);usage[choice.id]=(usage[choice.id]||0)+1;
+  const group=STRUCTURES[c.structure].groups[i%STRUCTURES[c.structure].groups.length][0],ex=[];
+  const day={id:id('day'),name:labels[group]+(c.cycleLength>STRUCTURES[c.structure].groups.length?' '+(Math.floor(i/STRUCTURES[c.structure].groups.length)+1):''),ex};
+  let slots=[...templates[group]];
+  if(group==='all'&&c.cycleLength>1){
+   const main=slots.slice(0,4),extra=slots.slice(4);
+   // Short sessions alternate the first movement so lower-body work is not always cut.
+   if(c.minutes<=25){const shift=i%main.length;slots=[...main.slice(shift),...main.slice(0,shift),...extra];}
+   else{
+    // Rotate accessory emphasis instead of giving every day eight half-sized exercises.
+    const rotated=[...extra.slice(i%extra.length),...extra.slice(0,i%extra.length)];
+    slots=[...main,...rotated];
+   }
+  }
+  if(['pull','back','chestback'].includes(group)&&!pool.some(isTruePull))E.check(false,'Aucun vrai tirage disponible pour '+labels[group]+'. Déclare une barre de traction, des anneaux ou des élastiques adaptés ; sinon choisis une structure compatible.');
+  // In a balanced day, alternate true pull and posterior-chain roles across the rotation.
+  // Keep the main work ahead of priority isolations; those never pre-fatigue a lift by default.
+  for(const [slotIndex,options] of slots.entries()){
+   if(ex.some(r=>options.includes(role(r.definition))))continue;
+   const eligible=pool.filter(e=>options.includes(role(e))&&!ex.some(r=>r.definition.id===e.id)&&eligibleExtra(e,group,c));
+   const score=e=>{
+    const focus=c.priorities.some(m=>e.muscles.includes(m)),r=role(e);
+    const preference=c.preferred.includes(e.id)?300:0,goalScore=-O.selectionScore(c,e);
+    // Prefer familiar/practical movement, then vary roles and angles across days.
+    const reuse=c.goal==='force'&&isCompound(e)?0:(usage[e.id]||0)*6;
+    const spread=(roleUsage[r]||0)*9;
+    const easier=e.id==='gym-pullup'||e.id==='bw-pullup'?8:0;
+    return preference+goalScore+(e.type===c.mode?8:0)+(focus?13:0)-reuse-spread-easier-Math.abs(e.level-(c.level==='novice'?0:1))*5+(r==='hinge'&&c.goal!=='fitness'?4:0)-(e.id==='bw-dipsbench'?40:0);
+   };
+   eligible.sort((a,b)=>score(b)-score(a)||options.indexOf(role(a))-options.indexOf(role(b))||a.name.localeCompare(b.name,'fr'));
+   const choice=eligible[0];if(!choice)continue;
+   const maxSets=Math.min(O.prescription(c,choice,i).sets,c.minutes<=25?2:10);
+   const row=makeExtra(c,choice,i,maxSets);
+   // Reserve early capacity for the main movement slots. For short sessions add
+   // only movements that fit, even if a single introductory work set is needed.
+   const remaining=dailySetLimit(c)-ex.reduce((n,r)=>n+r.sets,0);
+   if(remaining<=0)break;
+   if(remaining<2&&c.minutes>=45&&slotIndex>=4&&c.goal!=='fitness')continue;
+   row.sets=Math.min(row.sets,remaining);
+   ex.push(row);
+   while(row.sets>1&&estimateDay(day)>c.minutes)row.sets--;
+   if(estimateDay(day)>c.minutes){ex.pop();continue;}
+   usage[choice.id]=(usage[choice.id]||0)+1;roleUsage[role(choice)]=(roleUsage[role(choice)]||0)+1;
   }
   E.check(ex.length,'Aucun exercice pertinent pour '+labels[group]+'. Change de structure ou de matériel.');
-  ex.sort((a,b)=>Number(isolated(a.definition))-Number(isolated(b.definition)));
-  const day={id:id('day'),name:labels[group]+(c.cycleLength>STRUCTURES[c.structure].groups.length?' '+(Math.floor(i/STRUCTURES[c.structure].groups.length)+1):''),ex};
-  fitDay(day,c,notices);
   days.push(day);dayGroups.push(group);
  }
  const counts={};for(const d of days)counts[d.name]=(counts[d.name]||0)+1;const seenNames={};for(const d of days)if(counts[d.name]>1){const baseName=d.name;seenNames[baseName]=(seenNames[baseName]||0)+1;d.name+=' '+seenNames[baseName];}const record={id:id('program'),name:c.name.trim(),mode:c.mode,orientation:c.goal,structure:c.structure,level:c.level,weeklyGoal:c.frequency,minutes:c.minutes,days,config:c,notices:[...new Set(notices)],revision:0};
  boundVolume(record,c);
  fillAvailableTime(record,c,pool,dayGroups);
+ record.notices.push(...coverageWarnings(record,dayGroups,all));
  record.notices.push(...loadWarnings(record));if(c.level==='novice'&&c.frequency>4)record.notices.push('Fréquence élevée pour débuter : volume quotidien réduit. Ajuste la fréquence selon ta disponibilité et ton ressenti.');const v=volume(record);for(const m of c.priorities)if(!v.sets[m])record.notices.push('Priorité '+m+' non couverte : matériel ou structure à adapter.');
- if(c.mode==='body'&&!pool.some(e=>e.muscles.includes('Dos')))record.notices.push('Sans barre, anneaux ni résistance, aucun vrai tirage pour le dos : Superman n’est pas un équivalent.');
+ if(c.mode==='body'&&!pool.some(isTruePull))record.notices.push('Sans barre, anneaux ni résistance, aucun vrai tirage pour le dos : Superman n’est pas un équivalent.');
  if(c.frequency===1)record.notices.push('Une séance par semaine reste possible ; le volume et les stimulations disponibles sont limités.');
  record.techniqueMode=c.techniqueMode;
  record.objectiveExplanation=O.explanation(c.goal);
@@ -78,6 +135,29 @@ export function generate(db,input){
  return record;
 }
 
+export function coverageWarnings(program,dayGroups=[],pool=[]){
+ const warnings=[],all=program.days.flatMap(d=>d.ex.map(r=>r.definition)),v=volume(program),secondary=secondaryVolume(program);
+ const missed=MUSCLES.filter(m=>!(v.sets[m]||secondary[m]));
+ if(missed.length)warnings.push('Couverture du cycle : '+missed.join(', ')+' non travaillés avec les paramètres retenus. Augmente le temps, change de structure ou complète le matériel.');
+ const missingDedicated=[['Mollets','calf'],['Abdominaux','core']].filter(([m,r])=>!missed.includes(m)&&!all.some(ex=>role(ex)===r)).map(([m])=>m);
+ if(missingDedicated.length)warnings.push('Pas de travail dédié : '+missingDedicated.join(', ')+'. Les sollicitations secondaires ne remplacent pas toujours un mouvement spécifique.');
+ if(!all.some(isTruePull))warnings.push('Dos : aucun vrai tirage horizontal ou vertical dans ce cycle. Un mouvement de contrôle lombaire ne le remplace pas ; prévois un matériel de tirage compatible.');
+ const low=['Pectoraux','Dos','Quadriceps','Ischio-jambiers'].filter(m=>(v.exposures[m]||0)>0&&(v.exposures[m]||0)<2);
+ if(low.length&&program.weeklyGoal>=2)warnings.push('Fréquence musculaire indicative : '+low.join(', ')+' moins de deux sollicitations principales par semaine en moyenne. C’est le choix de rotation, pas une interdiction ; une structure plus fréquente peut mieux répartir le travail.');
+ for(const [i,d] of program.days.entries()){
+  const group=dayGroups[i];if(!group)continue;
+  const actual=new Set(d.ex.map(r=>role(r.definition)));
+  const essential=group==='all'?[['press'],['row','verticalPull'],['squat','singleLeg'],['hinge','hipExtension','kneeFlexion']]:
+    group==='upper'||group==='chestback'?[['press'],['row','verticalPull']]:
+    group==='lower'?[['squat','singleLeg'],['hinge','hipExtension','kneeFlexion']]:
+    ['pull','back'].includes(group)?[['row'],['verticalPull']]:
+    ['push','chest'].includes(group)?[['press']]:group==='arms'||group==='armsShoulders'?[['triceps'],['biceps']]:[];
+  const missing=essential.filter(options=>!options.some(r=>actual.has(r)));
+  if(missing.length)warnings.push(d.name+' : couverture incomplète ('+missing.map(o=>o.map(x=>roleLabels[x]).join(' ou ')).join(', ')+'). '+(program.minutes<=30?'Temps court : alterne les mouvements ou prévois plus de temps.':'Adapte le matériel, les favoris ou la durée.'));
+ }
+ for(const exId of program.config?.preferred||[])if(!all.some(ex=>ex.id===exId))warnings.push('Exercice préféré non retenu : '+(pool.find(e=>e.id===exId)?.name||exId)+' (matériel, niveau, structure ou volume).');
+ return [...new Set(warnings)];
+}
 function fitDay(day,c,notices){
   while(estimateDay(day)>c.minutes&&day.ex.some(p=>p.sets>1)){const p=[...day.ex].reverse().find(p=>p.sets>1);p.sets--;}
   while(estimateDay(day)>c.minutes&&day.ex.length>1){const removed=day.ex.pop();notices.push(day.name+' : '+removed.definition.name+' retiré pour respecter le budget de temps.');}
@@ -85,13 +165,10 @@ function fitDay(day,c,notices){
 
 }
 // Time is a planning target, not a justification for pointless duplicates or fatigue.
-const rearDelts=new Set(['gym-rear-delt','sw-reverse','sw-facepull']);
-const sameRole=ex=>rearDelts.has(ex.id)?'rear-delt':(isolated(ex)?'isolation:':'main:')+ex.pattern+':'+ex.muscles[0];
+const sameRole=role;
 function eligibleExtra(ex,group,c){
- const wanted=group==='all'?MUSCLES:groups[group];
- if(['pull','back','chestback'].includes(group)&&rearDelts.has(ex.id))return true;
  if((ex.level>2||ex.id==='bw-dipsbench')&&!c.preferred.includes(ex.id))return false;
- return ex.muscles.some(m=>wanted.includes(m))&&(!rearDelts.has(ex.id)||!['push','chest'].includes(group));
+ return allowedRoles[group].includes(role(ex));
 }
 function dailySetLimit(c){
  const base={novice:14,intermediate:22,advanced:24}[c.level];
@@ -134,6 +211,9 @@ function addComplement(day,index,c,group,pool,totals,factor,remaining){
   // Do not stack several easier/harder variants of the same bodyweight exercise.
   if(!preferred&&ex.type==='body'&&ex.family==='pushup'&&day.ex.some(r=>r.definition.type==='body'&&r.definition.family==='pushup'))return false;
   if(!preferred&&roleCount>=2)return false;
+  if(!preferred&&roleCount>=1&&['core','calf','sideDelt','rearDelt','hipExtension','kneeFlexion','kneeExtension','pullover','chestFly'].includes(sameRole(ex)))return false;
+  if(!preferred&&['squat','singleLeg'].includes(sameRole(ex))&&day.ex.some(r=>['squat','singleLeg'].includes(sameRole(r.definition))&&r.definition.type!==ex.type&&r.definition.name.toLowerCase().includes('fentes')&&ex.name.toLowerCase().includes('fentes')))return false;
+  if(!preferred&&roleCount>=1&&day.ex.some(r=>sameRole(r.definition)===sameRole(ex)&&r.definition.family===ex.family&&((r.definition.id.startsWith('bw-')&&ex.id.startsWith('bw-'))||(r.definition.id.startsWith('sw-')&&ex.id.startsWith('bw-')&&sameRole(ex)==='press'))))return false;
   // In force work, favor a different pattern over repeating another heavy variant.
   if(!preferred&&c.goal==='force'&&roleCount&&O.strengthWork(c,ex,index))return false;
   // Avoid a second overhead pressing variant when one is already present.
@@ -143,7 +223,9 @@ function addComplement(day,index,c,group,pool,totals,factor,remaining){
  const score=ex=>{
   const roleCount=roles.get(sameRole(ex))||0;
   const work=Math.min(...ex.muscles.map(m=>setsByMuscle[m]||0));
-  return (c.preferred.includes(ex.id)?200:0)+(roleCount===0?70:0)+(!isolated(ex)?15:0)+(ex.type===c.mode?8:0)+(ex.muscles.some(m=>c.priorities.includes(m))?10:0)-work*4-Math.abs(ex.level-(c.level==='novice'?0:1))*3-O.selectionScore(c,ex);
+  const total=Math.min(...ex.muscles.map(m=>(totals.direct[m]||0)*factor));
+  const uncovered=total===0?28:0,priority=ex.muscles.some(m=>c.priorities.includes(m))?14:0;
+  return (c.preferred.includes(ex.id)?200:0)+(roleCount===0?65:0)+(!isolated(ex)?12:0)+(ex.type===c.mode?8:0)+priority+uncovered-work*4-total*1.5-Math.abs(ex.level-(c.level==='novice'?0:1))*3-O.selectionScore(c,ex);
  };
  candidates.sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'fr'));
  for(const ex of candidates){
@@ -166,6 +248,22 @@ function addSet(day,index,c,totals,factor,mainOnly=false){
  }
  return false;
 }
+function orderDay(day,group){
+ const order={
+  push:['press','verticalPress','chestFly','sideDelt','triceps'],
+  pull:['row','verticalPull','pullover','rearDelt','biceps'],
+  lower:['squat','singleLeg','hinge','hipExtension','kneeFlexion','kneeExtension','calf','core'],
+  upper:['press','row','verticalPull','verticalPress','chestFly','pullover','sideDelt','rearDelt','triceps','biceps'],
+  chestback:['press','row','verticalPull','chestFly','pullover'],
+  chest:['press','chestFly'],back:['row','verticalPull','pullover','rearDelt'],
+  shoulders:['verticalPress','sideDelt','rearDelt'],armsShoulders:['verticalPress','sideDelt','rearDelt','triceps','biceps'],arms:['triceps','biceps']
+ }[group];
+ // The primary order of a short Full Body is intentionally rotated, but no
+ // isolation precedes the remaining main lifts. Move core and calf work last.
+ const tail=r=>['core','calf'].includes(role(r.definition))?1:0;
+ day.ex.sort((a,b)=>Number(isolated(a.definition))-Number(isolated(b.definition))||
+  (order?order.indexOf(role(a.definition))-order.indexOf(role(b.definition)):tail(a)-tail(b)));
+}
 function fillAvailableTime(record,c,pool,dayGroups){
  const target=Math.ceil(c.minutes*.85),factor=c.frequency/record.days.length,limit=dailySetLimit(c);
  if(c.goal!=='fitness'){
@@ -182,10 +280,10 @@ function fillAvailableTime(record,c,pool,dayGroups){
     if(extra||addComplement(day,index,c,dayGroups[index],pool,totals,factor,remaining)||addSet(day,index,c,totals,factor))changed=true;
    }
   }
-  for(const day of record.days)day.ex.sort((a,b)=>Number(isolated(a.definition))-Number(isolated(b.definition)));
  }
+ for(const [i,day] of record.days.entries())orderDay(day,dayGroups[i]);
  const short=record.days.filter(day=>estimateDay(day)<target&&c.minutes-estimateDay(day)>=10);
- if(short.length)record.notices.push(short.map(d=>d.name+' : ≈ '+estimateDay(d)+' min').join(' · ')+' sur '+c.minutes+' min disponibles. '+(c.goal==='fitness'?'Le volume reste volontairement modéré pour la remise en forme.':'Le niveau, les mouvements disponibles et les limites de volume priment sur le remplissage du temps. Tu peux personnaliser la séance.'));
+ if(short.length)record.notices.push(short.map(d=>d.name+' : ≈ '+estimateDay(d)+' min').join(' · ')+' sur '+c.minutes+' min disponibles. '+(c.goal==='fitness'?'Le volume reste volontairement modéré pour la remise en forme.':(c.structure==='bro'?'Un split par groupe peut être nettement plus court : ne multiplie pas les exercices identiques pour remplir une heure. Pour des séances plus équilibrées en durée, envisage Push Pull Legs ou Upper / Lower.':'Le niveau, les mouvements disponibles et les limites de volume priment sur le remplissage du temps. Tu peux personnaliser la séance.')));
 }
 
 function boundVolume(record,c){

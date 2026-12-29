@@ -10,7 +10,7 @@ if(testSite&&(live||standalone))throw Error('Le site de test doit être construi
 const output=path.resolve(process.argv.find((v,i)=>i>1&&!v.startsWith('--'))||(commercial?(standalone?'dist-commercial-standalone':'dist-commercial'):testSite?'dist-test':live?'dist-release':'dist-preview'));
 await mkdir(output,{recursive:true});
 const accounts= commercial&&!standalone;
-const names=['account-config','account','legacy','config','catalog','special-workouts','media','anatomy','objectives','techniques','engine','coaching','visuals','mobility','mobility-ui','account-ui','offers','offers-ui','premium','science','programmer','education','coaching-ui','rir','reset','patch-ui','pain-ui','premium-ui','cycles-ui','app'];
+const names=['account-config','account','legacy','config','catalog','special-workouts','media','anatomy','training-roles','objectives','techniques','engine','coaching','visuals','mobility','mobility-ui','account-ui','offers','offers-ui','premium','science','programmer','education','coaching-ui','rir','reset','patch-ui','pain-ui','premium-ui','cycles-ui','app'];
 let bundle='const __modules={};\n';
 for(const name of names){
  let source=await readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8');

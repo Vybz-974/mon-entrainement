@@ -6,8 +6,8 @@ export const TECHNIQUE_OPTIONS={
 };
 export const TECHNIQUE_LABELS={drop:'Série dégressive',triple:'Triple set'};
 const muscleGoals=new Set(['hypertrophy','mass','recomposition','cut']);
-const accessories=new Set(['curl','triceps','raise','knee']);
-const otherAccessories=new Set(['cg-fly','sw-fly','gym-pec-deck','sw-reverse','sw-facepull','bw-bridge','bw-single','sw-hip','bw-slide']);
+const accessories=new Set(['curl','triceps','raise','knee','calf']);
+const otherAccessories=new Set(['cg-fly','sw-fly','gym-pec-deck','sw-reverse','sw-facepull','sw-hip','bw-slide']);
 function suitable(row,kind){
  const ex=row.definition;
  const holds=kind==='triple'&&ex.pattern==='core'&&ex.unit==='seconds'&&row.max<=40;
@@ -21,6 +21,7 @@ export function techniqueChoice(program){
  return program?.techniqueMode??(eligible(program)?'auto':'off');
 }
 function findCycleTechnique(days,kind){
+ let fallback=null;
  for(const [dayIndex,day] of days.entries()){
   const rows=day.ex.filter(row=>suitable(row,kind));
   const distinct=[...new Map(rows.map(row=>[row.definition.id,row])).values()];
@@ -28,10 +29,14 @@ function findCycleTechnique(days,kind){
    const row=distinct.find(row=>row.sets>=2);
    if(row)return {kind,dayIndex,exerciseIds:[row.definition.id]};
   }else if(distinct.length>=3){
-   return {kind,dayIndex,exerciseIds:distinct.slice(0,3).map(row=>row.definition.id)};
+   const selected=distinct.slice(0,3),hold=distinct.find(row=>row.definition.unit==='seconds');
+   if(hold&&!selected.includes(hold))selected[2]=hold;
+   const candidate={kind,dayIndex,exerciseIds:selected.map(row=>row.definition.id)};
+   if(hold)return candidate;
+   fallback||=candidate;
   }
  }
- return null;
+ return fallback;
 }
 export function cycleTechnique(program,preferredKind='drop'){
  if(!eligible(program))return null;
