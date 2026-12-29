@@ -18,3 +18,27 @@ test('one-side-at-a-time SmartWorkout leg curls account for both sides in the es
 test('archive, deletion and restore cannot destroy a measured seventh-day snapshot across environments',()=>{for(const mode of ['gym','smart','body','hybrid']){const a=G.generate(emptyDB(),{...config,mode,structure:'free',cycleLength:7}),b=G.generate(emptyDB(),{...config,mode,cycleLength:1});let db=P.activate(P.saveProgram(emptyDB(),a),a.id);db=P.start(db,mode,6);if(db.v3.active.entries[0].prescription.definition.type==='smart')db=E.updateSettings(db,0,{...db.v3.active.entries[0].settings,bandIds:['white-5'],setup:{limit:70,approved:true,position:'Test'}});const ex=db.v3.active.entries[0].prescription.definition;db=P.record(db,0,0,{value:10,load:ex.type==='smart'?'':ex.type==='body'?0:40,done:true});const snapshot=E.clone(db.v3.active);db=P.activate(P.saveProgram(db,b),b.id);db=P.programAction(db,a.id,'archive');db=P.programAction(db,a.id,'delete');assert.deepEqual(db.v3.active,snapshot);db=P.programAction(db,a.id,'restore');db=P.finish(db);assert.deepEqual(db.v3.history.at(-1).entries,snapshot.entries);assert.equal(E.trainingId(db),b.id);assert.equal(db.v3.slot,0);P.validate(db);}});
 test('an existing V3.2 checkpoint remains untouched by stabilization and restore writes',async()=>{const old=JSON.parse(await readFile(new URL('./fixtures/v31-complete.json',import.meta.url),'utf8')),raw=JSON.stringify(old),map=new Map([['live',raw],['live_before_v32','original checkpoint']]),store=new P.Store({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},'live');store.commit(P.saveProgram(store.db,G.generate(old,config)));assert.equal(map.get('live_before_v32'),'original checkpoint');assert.deepEqual(store.db.v3.history,old.v3.history);assert.deepEqual(store.db.weights,old.weights);});
 test('test installation has distinct identity and storage while release retains the historic identity',async()=>{const test=await readFile(new URL('../dist-test/index.html',import.meta.url),'utf8'),release=await readFile(new URL('../dist-release/index.html',import.meta.url),'utf8'),testManifest=JSON.parse(await readFile(new URL('../dist-test/manifest.webmanifest',import.meta.url),'utf8')),releaseManifest=JSON.parse(await readFile(new URL('../dist-release/manifest.webmanifest',import.meta.url),'utf8'));assert.match(test,/PREVIEW_KEY='muscu_mathieu_v32_test'/);assert.match(test,/const LIVE=false/);assert.match(release,/const LIVE=true/);assert.equal(testManifest.short_name,'Muscu Test');assert.equal(testManifest.scope,'./');assert.notEqual(testManifest.id,releaseManifest.id);assert.equal(await readFile(new URL('../dist-release/manifest.webmanifest',import.meta.url),'utf8'),await readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'));});
+
+test('PPL sixty-minute sessions fill the real time budget with complementary exercises, not just three starters',()=>{
+ const db=emptyDB(),raw=JSON.stringify(db),options={...config,mode:'gym',structure:'ppl',cycleLength:3,frequency:3,level:'intermediate',goal:'hypertrophy'};
+ const long=G.generate(db,{...options,minutes:60}),short=G.generate(db,{...options,minutes:30});
+ for(const [i,d] of long.days.entries()){
+  assert.ok(G.estimateDay(d)>=50&&G.estimateDay(d)<=60,d.name);
+  assert.ok(d.ex.length>=5,d.name);assert.ok(G.estimateDay(d)>G.estimateDay(short.days[i])+15);
+  assert.equal(new Set(d.ex.map(r=>r.definition.id)).size,d.ex.length);
+  assert.ok(d.ex.every(r=>!r.definition.id.startsWith('cg-')&&!r.definition.id.startsWith('special-')));
+ }
+ const [push,pull,legs]=long.days;
+ for(const pattern of ['push','overhead','raise','triceps'])assert.ok(push.ex.some(r=>r.definition.pattern===pattern));
+ for(const pattern of ['row','vertical','curl','raise'])assert.ok(pull.ex.some(r=>r.definition.pattern===pattern));
+ for(const pattern of ['squat','hinge','knee'])assert.ok(legs.ex.some(r=>r.definition.pattern===pattern));
+ assert.ok(Object.values(G.volume(long).sets).every(v=>v<=12));
+ const excluded=G.generate(db,{...options,minutes:60,excluded:['gym-lat-pulldown','gym-incline','gym-leg-extension']});
+ assert.ok(excluded.days.every(d=>d.ex.every(r=>!excluded.config.excluded.includes(r.definition.id))));
+ assert.equal(JSON.stringify(db),raw);
+});
+test('high-frequency time target does not justify extra weekly volume',()=>{
+ const p=G.generate(emptyDB(),{...config,mode:'gym',structure:'ppl',cycleLength:6,frequency:6,level:'novice',minutes:60});
+ assert.ok(p.days.every(d=>G.estimateDay(d)<=60&&d.ex.reduce((n,r)=>n+r.sets,0)<=10));
+ assert.ok(p.notices.some(n=>n.includes('60 min disponibles')));
+});

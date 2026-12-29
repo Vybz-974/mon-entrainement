@@ -47,3 +47,16 @@ test('mobility movements are not offered as strength exercises or included in ge
  UI.screen('mobility',{db});UI.screen('mobility-routine',{db,mobility:{routine:'upper',step:2}});
  assert.equal(JSON.stringify(db),raw);
 });
+
+test('preparation suggests the matching optional mobility routine and returns to the selected workout',()=>{
+ const p=G.generate(emptyDB(),{mode:'gym',structure:'ppl',cycleLength:3,frequency:3,minutes:60});
+ for(const [i,expected] of ['upper','upper','lower'].entries()){
+  const day=p.days[i],r=M.suggestRoutine(day);
+  assert.equal(r.id,expected);
+  assert.match(UI.preparation(day),new RegExp('data-mobility-prepare="'+expected+'"'));
+  assert.match(UI.preparation(day),/en plus du temps de musculation/);
+  assert.match(UI.routine({routine:expected,direct:true}),/data-view="prep" aria-label="Retour"/);
+  assert.match(UI.routine({routine:expected,step:r.exerciseIds.length,direct:true}),/Retour à la séance/);
+ }
+ assert.equal(M.suggestRoutine({ex:[]}).id,'whole');
+});

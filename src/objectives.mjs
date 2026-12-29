@@ -1,5 +1,5 @@
 export const GOAL_KEYS=['force','hypertrophy','mass','recomposition','cut','fitness'];
-const accessories=new Set(['sw-facepull','sw-pullover','sw-fly','sw-reverse']);
+const accessories=new Set(['sw-facepull','sw-pullover','sw-fly','sw-reverse','gym-pec-deck','gym-rear-delt']);
 export function isolated(ex){return ['curl','triceps','raise','core','knee'].includes(ex.pattern)||accessories.has(ex.id);}
 export function strengthWork(c,ex,day=0){return (c.goal==='force'||c.structure==='powerbuilding'&&day===0&&c.goal!=='fitness')&&!isolated(ex)&&['push','squat','hinge','row','vertical','overhead','lunge'].includes(ex.pattern)&&ex.unit==='reps';}
 export function selectionScore(c,ex){if(c.goal==='fitness')return Math.abs(ex.level)*3;if(c.goal!=='force'||isolated(ex))return 0;return ({'gym-bench':-18,'gym-deadlift':-14,'gym-squat':-12,'gym-pullup':-12,'sw-row':-10,'sw-squat':-10})[ex.id]||0;}

@@ -108,6 +108,9 @@ test('the bundled mobility library and guided routine are reachable and leave ex
  await click({mobilityStep:'restart'});assert.match(main(),/Exercice 1 sur 5/);
  await click({view:'mobility'});assert.match(main(),/Transitions de hanches 90\/90/);
  await click({view:'prep'});assert.match(main(),/data-view="mobility"/);
+ const recommended=main().match(/data-mobility-prepare="(upper|lower|whole)"/);assert.ok(recommended);
+ await click({mobilityPrepare:recommended[1]});assert.match(main(),/data-view="prep" aria-label="Retour"/);
+ assert.match(main(),/Exercice 1 sur/);await click({view:'prep'});assert.match(main(),/data-mobility-prepare=/);
  await click({view:'mobility'});assert.match(main(),/data-view="prep" aria-label="Retour"/);
  assert.equal(x.storage.get('muscu_mathieu_v4_commercial_preview'),raw);assert.equal(x.storage.size,1);
 });

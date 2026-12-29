@@ -55,3 +55,11 @@ export const ROUTINES=[
 export const byMobilityId=id=>MOBILITY.find(e=>e.id===id);
 export const byRoutineId=id=>ROUTINES.find(r=>r.id===id);
 export function mobilityExercises(zone='all'){return zone==='all'?MOBILITY:MOBILITY.filter(e=>e.zone===zone);}
+
+// A preparation suggestion follows the selected day, without becoming a strength exercise.
+export function suggestRoutine(day){
+ const muscles=new Set((day?.ex||[]).flatMap(row=>row.definition?.muscles||[]));
+ const upper=['Pectoraux','Dos','Épaules','Triceps','Biceps'].some(m=>muscles.has(m));
+ const lower=['Quadriceps','Ischio-jambiers','Fessiers','Mollets'].some(m=>muscles.has(m));
+ return byRoutineId(upper&&!lower?'upper':lower&&!upper?'lower':'whole');
+}

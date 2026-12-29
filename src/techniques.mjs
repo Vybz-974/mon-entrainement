@@ -7,7 +7,7 @@ export const TECHNIQUE_OPTIONS={
 export const TECHNIQUE_LABELS={drop:'Série dégressive',triple:'Triple set'};
 const muscleGoals=new Set(['hypertrophy','mass','recomposition','cut']);
 const accessories=new Set(['curl','triceps','raise','knee']);
-const otherAccessories=new Set(['cg-fly','sw-fly','sw-reverse','sw-facepull','bw-bridge','bw-single','sw-hip','bw-slide']);
+const otherAccessories=new Set(['cg-fly','sw-fly','gym-pec-deck','sw-reverse','sw-facepull','bw-bridge','bw-single','sw-hip','bw-slide']);
 function suitable(row,kind){
  const ex=row.definition;
  const holds=kind==='triple'&&ex.pattern==='core'&&ex.unit==='seconds'&&row.max<=40;
